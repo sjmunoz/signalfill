@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SignalFill — Autopilot Call-to-HubSpot Dual-Property Sync</title>
+    <meta
+      name="description"
+      content="Receive webhooks from Gong, Fathom, Fireflies, Chorus, and Grain. Run custom AI prompts with Claude Sonnet (or BYOK) and fill two HubSpot properties per insight: the value and the exact transcript reasoning."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="SignalFill — Autopilot Call-to-HubSpot Dual-Property Sync" />
+    <meta
+      property="og:description"
+      content="Turn every Gong, Fathom, Google Meet, or Fireflies call into two HubSpot properties: the CRM value and the exact transcript reasoning."
+    />
+    <meta name="theme-color" content="#fffdf8" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M10.6 6.2C11.4 3.6 14.4 2.9 16.4 4.7L26.6 13.9C30.1 13.1 33.9 13.1 37.4 13.9L47.6 4.7C49.6 2.9 52.6 3.6 53.4 6.2C55.1 11.8 55.8 17.6 55.4 23.2C57.5 26.5 59.4 30.3 60.5 34.2C61.1 36.3 60 38 58.1 38.4C56.2 50.2 45 59.5 32 59.5C19 59.5 7.8 50.2 5.9 38.4C4 38 2.9 36.3 3.5 34.2C4.6 30.3 6.5 26.5 8.6 23.2C8.2 17.6 8.9 11.8 10.6 6.2Z' fill='%23F97316'/%3E%3Cpath d='M14.6 10.6C14.9 9.3 16.3 8.9 17.3 9.8L23 15C19.2 16.6 16 18.8 13.6 21.6C13.3 17.8 13.7 14 14.6 10.6ZM49.4 10.6C49.1 9.3 47.7 8.9 46.7 9.8L41 15C44.8 16.6 48 18.8 50.4 21.6C50.7 17.8 50.3 14 49.4 10.6ZM8.9 40.6C8.7 39.3 9.3 38.4 10.5 38C16.4 36.1 22.4 37.2 26 40.6C28.2 42.7 30 43.4 32 43.4C34 43.4 35.8 42.7 38 40.6C41.6 37.2 47.6 36.1 53.5 38C54.7 38.4 55.3 39.3 55.1 40.6C52.8 49.8 43.2 56.6 32 56.6C20.8 56.6 11.2 49.8 8.9 40.6Z' fill='%23FFFBF5'/%3E%3Cg fill='%23FDBA8C'%3E%3Cellipse cx='15.6' cy='44' rx='3.4' ry='2.5'/%3E%3Cellipse cx='48.4' cy='44' rx='3.4' ry='2.5'/%3E%3C/g%3E%3Cg fill='%230F172A'%3E%3Cellipse cx='20.6' cy='31.4' rx='3' ry='3.6'/%3E%3Cellipse cx='43.4' cy='31.4' rx='3' ry='3.6'/%3E%3Cpath d='M32 39.6C34.6 39.6 36.5 40.7 36.5 42.5C36.5 44.5 34 46.5 32 46.5C30 46.5 27.5 44.5 27.5 42.5C27.5 40.7 29.4 39.6 32 39.6Z'/%3E%3C/g%3E%3Cg fill='%23FFFBF5'%3E%3Ccircle cx='21.7' cy='30' r='1.15'/%3E%3Ccircle cx='44.5' cy='30' r='1.15'/%3E%3C/g%3E%3Cpath d='M32 46V48.4C31.2 51.2 27.6 51.3 26.6 48.8M32 48.4C32.8 51.2 36.4 51.3 37.4 48.8' fill='none' stroke='%230F172A' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap"
+    />
+    <link rel="alternate" type="application/openapi+json" href="/openapi.json" />
+    <link rel="alternate" type="application/json" href="/.well-known/agent.json" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "SignalFill",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "description": "Zero-ops RevOps and MarketingOps webhook automation. Ingests call transcripts from Gong, Fathom, Fireflies, Chorus, and Grain, evaluates custom prompts via Claude Sonnet or BYOK, and updates two HubSpot CRM properties per rule: the target value property and the audit reasoning property.",
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Free Trial",
+            "price": "0",
+            "priceCurrency": "USD",
+            "description": "15 managed calls/month, up to 5 dual-property prompt rules, HubSpot sandbox & live sync."
+          },
+          {
+            "@type": "Offer",
+            "name": "Autopilot",
+            "price": "99",
+            "priceCurrency": "USD",
+            "billingIncrement": "P1M",
+            "description": "200 managed calls/month (500 with BYOK), up to 20 dual-property prompt rules, Gemini 4 Hydrogen & Claude Sonnet."
+          },
+          {
+            "@type": "Offer",
+            "name": "Growth",
+            "price": "199",
+            "priceCurrency": "USD",
+            "billingIncrement": "P1M",
+            "description": "600 managed calls/month (1,500 with BYOK), up to 30 dual-property prompt rules, built-in Claude MCP prompt audit."
+          },
+          {
+            "@type": "Offer",
+            "name": "Scale",
+            "price": "299",
+            "priceCurrency": "USD",
+            "billingIncrement": "P1M",
+            "description": "1,500 managed calls/month (5,000 with BYOK), up to 50 dual-property prompt rules, priority webhook retries."
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-orange-200 selection:text-slate-950">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

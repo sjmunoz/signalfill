@@ -1,0 +1,752 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --ease-native: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* SignalFill brand: slate ink on ivory, one coral signal. */
+  --color-ink: #0f172a;
+  --color-ivory: #fffdf8;
+  --color-sand: #faf4ea;
+  --color-signal: #f97316;
+  --color-signal-soft: #fb923c;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+  }
+  body {
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+  code,
+  pre {
+    font-family: var(--font-mono);
+  }
+}
+
+/*
+ * Landing + auth styles. Everything is prefixed sf- so it cannot collide with
+ * dashboard markup.
+ */
+@layer components {
+  /* Buttons ---------------------------------------------------------------- */
+  .sf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding: 0 1.125rem;
+    border: 1px solid transparent;
+    border-radius: 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms var(--ease-native);
+  }
+  .sf-btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .sf-btn:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+  .sf-btn:focus-visible,
+  .sf-link:focus-visible,
+  .sf-focus:focus-visible {
+    outline: 2px solid var(--color-orange-600);
+    outline-offset: 2px;
+  }
+  .sf-btn-lg {
+    min-height: 3.125rem;
+    font-size: 1rem;
+  }
+  .sf-btn-primary {
+    color: #fff;
+    background: var(--color-slate-950);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      0 1px 2px rgb(2 6 23 / 0.2),
+      0 8px 20px -10px rgb(2 6 23 / 0.45);
+  }
+  .sf-btn-primary:hover:not(:disabled) {
+    background: var(--color-slate-800);
+  }
+  .sf-btn-secondary {
+    color: var(--color-slate-900);
+    background: #fff;
+    border-color: var(--color-slate-300);
+    box-shadow: 0 1px 2px rgb(2 6 23 / 0.04);
+  }
+  .sf-btn-secondary:hover:not(:disabled) {
+    background: var(--color-slate-50);
+    border-color: var(--color-slate-400);
+  }
+  .sf-btn-light {
+    color: var(--color-slate-950);
+    background: #fff;
+  }
+  .sf-btn-light:hover:not(:disabled) {
+    background: var(--color-slate-200);
+  }
+
+  .sf-btn-signal {
+    color: var(--color-slate-950);
+    background: var(--color-signal-soft);
+  }
+  .sf-btn-signal:hover:not(:disabled) {
+    background: var(--color-orange-300);
+  }
+
+  .sf-link {
+    border-radius: 0.25rem;
+    color: var(--color-slate-900);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--color-slate-300);
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+    transition: text-decoration-color 180ms ease;
+  }
+  .sf-link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* Form fields ------------------------------------------------------------ */
+  .sf-input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--color-slate-300);
+    border-radius: 0.75rem;
+    background: #fff;
+    color: var(--color-slate-950);
+    /* 16px keeps iOS from zooming the page on focus */
+    font-size: 1rem;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+  .sf-input::placeholder {
+    color: var(--color-slate-500);
+  }
+  .sf-input:hover {
+    border-color: var(--color-slate-400);
+  }
+  .sf-input:focus {
+    outline: none;
+    border-color: var(--color-orange-600);
+    box-shadow: 0 0 0 3px rgb(249 115 22 / 0.2);
+  }
+  .sf-input[aria-invalid="true"] {
+    border-color: var(--color-rose-500);
+  }
+  .sf-input[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 3px rgb(244 63 94 / 0.16);
+  }
+
+  /* Height-animated disclosure. The inner wrapper bleeds 4px so focus rings
+     are not cut off by overflow: hidden. */
+  .sf-fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-inline: -4px;
+    opacity: 0;
+    transition:
+      grid-template-rows 320ms var(--ease-native),
+      opacity 200ms ease;
+  }
+  .sf-fold.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .sf-fold > div {
+    min-height: 0;
+    overflow: hidden;
+    padding-inline: 4px;
+  }
+
+  /* Segmented control ------------------------------------------------------ */
+  .sf-seg {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    padding: 3px;
+    border-radius: 0.75rem;
+    background: rgb(15 23 42 / 0.07);
+  }
+  .sf-seg-thumb {
+    position: absolute;
+    inset: 3px auto 3px 3px;
+    border-radius: 0.5625rem;
+    background: #fff;
+    box-shadow:
+      0 0 0 0.5px rgb(2 6 23 / 0.08),
+      0 1px 3px rgb(2 6 23 / 0.14);
+    transition: transform 320ms var(--ease-native);
+  }
+  .sf-seg label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.25rem;
+    padding: 0 0.75rem;
+    border-radius: 0.5625rem;
+    color: var(--color-slate-600);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    transition: color 180ms ease;
+  }
+  .sf-seg label:hover,
+  .sf-seg label:has(:checked) {
+    color: var(--color-slate-950);
+  }
+  .sf-seg label:has(:focus-visible) {
+    outline: 2px solid var(--color-orange-600);
+    outline-offset: 1px;
+  }
+  .sf-seg input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  /* Proof highlighter: the one accent that ties a transcript line to the
+     HubSpot reason it produced. */
+  .sf-mark {
+    padding: 0.1em 0.15em;
+    border-radius: 0.2em;
+    color: inherit;
+    background: linear-gradient(var(--color-orange-200), var(--color-orange-200)) no-repeat 0 0 / 0% 100%;
+  }
+  .sf-mark.is-on {
+    background-size: 100% 100%;
+    transition: background-size 700ms var(--ease-native);
+  }
+
+  .sf-mark.is-drawn {
+    background-size: 100% 100%;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    animation: sf-draw 800ms 300ms var(--ease-native) both;
+  }
+
+  .sf-fill {
+    animation: sf-rise 420ms var(--ease-native) both;
+  }
+
+  /* Agent pipeline stage --------------------------------------------------- */
+  .sf-stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.125rem;
+    color: var(--color-slate-900);
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgb(2 6 23 / 0.08),
+      0 2px 4px rgb(2 6 23 / 0.03),
+      0 20px 44px -24px rgb(2 6 23 / 0.16);
+  }
+  .sf-quote {
+    padding: 0.08em 0.15em;
+    border-radius: 0.25em;
+    background: linear-gradient(var(--color-orange-200), var(--color-orange-200)) no-repeat 0 0 / 0% 100%;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .sf-quote.is-on {
+    color: var(--color-slate-950);
+    background-size: 100% 100%;
+    transition:
+      background-size 520ms var(--ease-native),
+      color 200ms ease;
+  }
+
+  .sf-wipe {
+    border-radius: inherit;
+    animation: sf-rise 340ms var(--ease-native) both;
+  }
+
+
+  /* One grid, two arrangements: phones put the controls under the scene. */
+  .sf-ap {
+    display: grid;
+    grid-template:
+      "source source" auto
+      "view view" auto
+      "status trigger" auto
+      "readout readout" auto / minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .sf-ap-source {
+    grid-area: source;
+    padding: 0.5rem;
+  }
+  .sf-ap-status {
+    grid-area: status;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    min-height: 2.5rem;
+    padding-inline: 1rem 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    color: var(--color-slate-900);
+  }
+  .sf-ap-dot {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--color-slate-400);
+    transition: background-color 200ms ease;
+  }
+  .sf-ap-status[data-hot="true"] .sf-ap-dot {
+    background: var(--color-signal);
+  }
+  .sf-ap-trigger {
+    grid-area: trigger;
+    margin: 0.625rem 0.75rem 0.625rem 0;
+  }
+  .sf-ap-pause {
+    grid-area: view;
+    place-self: start end;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.75rem;
+    color: var(--color-slate-500);
+    cursor: pointer;
+    transition: color 180ms ease;
+  }
+  .sf-ap-pause:hover {
+    color: var(--color-slate-950);
+  }
+  .sf-ap-pause:focus-visible {
+    outline: 2px solid var(--color-orange-600);
+    outline-offset: -4px;
+  }
+  .sf-ap .sf-seg label {
+    padding-inline: 0.25rem;
+    white-space: nowrap;
+  }
+
+  .sf-ap-view {
+    grid-area: view;
+    position: relative;
+    height: 33rem;
+    overflow: hidden;
+    isolation: isolate;
+    /* The canvas is transparent: this sweep is the studio backdrop. */
+    background: linear-gradient(#fdf4e8, #f9ebd9 60%, #f3dfc6);
+    color: var(--color-ink);
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    /* Vertical swipes scroll the page, sideways ones tilt the scene. */
+    touch-action: pan-y;
+  }
+  .sf-ap-view:active {
+    cursor: grabbing;
+  }
+  .sf-ap-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    animation: sf-fade-in 600ms ease both;
+  }
+
+  /* Tags are zero-size anchors moved by the scene; their child does the layout. */
+  .sf-ap-tag {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    font-size: 0.8125rem;
+    line-height: 1rem;
+    white-space: nowrap;
+    color: var(--color-slate-600);
+    pointer-events: none;
+    will-change: transform;
+  }
+  .sf-ap-tag > * {
+    position: absolute;
+  }
+  .sf-ap-tag b {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .sf-ap-view:not([data-stage="3d"]) .sf-ap-tag {
+    visibility: hidden;
+  }
+  .sf-ap-tag-source > span {
+    transform: translateY(-100%);
+  }
+  .sf-ap-tag-agent,
+  .sf-ap-tag-rule {
+    transition: opacity 180ms ease;
+  }
+  /* On phones the cards drop straight past the rule names. */
+  .sf-ap-view[data-layout="tall"][data-beat="write"] .sf-ap-tag-rule {
+    opacity: 0;
+  }
+  .sf-ap-tag-agent > span {
+    padding: 0.3125rem 0.625rem;
+    border-radius: 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #fffbf5;
+    background: var(--color-ink);
+    transform: translate(-50%, -100%);
+  }
+  .sf-ap-tag-agent > span::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -0.1875rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 0.125rem;
+    background: inherit;
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .sf-ap-tag-rule button {
+    min-height: 2.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.625rem;
+    text-align: center;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+    transform: translate(-50%, 0);
+  }
+  .sf-ap-tag-rule button > * {
+    display: block;
+  }
+  /* The question each rule asks, where there is room for three side by side. The
+     status line always carries the active one. */
+  @media (max-width: 39.99rem) or ((min-width: 64rem) and (max-width: 74.99rem)) {
+    .sf-ap-tag-rule button > span {
+      display: none;
+    }
+  }
+  .sf-ap-tag-rule b {
+    color: var(--color-slate-600);
+    transition: color 180ms ease;
+  }
+  .sf-ap-tag-rule button:hover b,
+  .sf-ap-tag-rule button[aria-pressed="true"] b {
+    color: var(--color-ink);
+  }
+  .sf-ap-view:not([data-beat="seek"]) .sf-ap-tag-rule button[aria-pressed="true"] b {
+    color: var(--color-orange-700);
+  }
+  .sf-ap-tag-rule button:focus-visible {
+    outline: 2px solid var(--color-orange-600);
+    outline-offset: -2px;
+  }
+
+  /* No WebGL: the same story on paper. */
+  .sf-ap-flat {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    gap: 0.75rem;
+    padding: 3.25rem 1.25rem 1.25rem;
+  }
+  .sf-ap-paper {
+    min-height: 4.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--color-ink);
+    background: var(--color-ivory);
+    box-shadow:
+      0 0 0 1px rgb(74 42 16 / 0.08),
+      0 10px 24px -16px rgb(74 42 16 / 0.3);
+  }
+  .sf-ap-paper small {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.8125rem;
+    color: var(--color-slate-600);
+  }
+  .sf-ap-paper .sf-mark {
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .sf-ap-paper b {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .sf-ap-paper.is-proof {
+    background: #ffe2c6;
+  }
+  .sf-ap-paper[data-empty="true"] {
+    background: none;
+    box-shadow: inset 0 0 0 1px #dcc8ae;
+  }
+  .sf-ap-view[data-stage="flat"] .sf-ap-rules {
+    position: absolute;
+    inset: 0 3rem auto 0.75rem;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+  }
+  .sf-ap-view[data-stage="flat"] .sf-ap-tag-rule {
+    visibility: visible;
+    position: static;
+    width: auto;
+    height: auto;
+  }
+  .sf-ap-view[data-stage="flat"] .sf-ap-tag-rule button {
+    position: static;
+    transform: none;
+  }
+
+  .sf-ap-readout {
+    grid-area: readout;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--color-slate-200);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+  .sf-ap-readout > div {
+    /* Fits the longest sample, so the page never jumps between rules. */
+    min-height: 7.875rem;
+    padding: 0.625rem 1rem 0.75rem;
+  }
+  .sf-ap-readout > div:first-child {
+    grid-column: 1 / -1;
+    min-height: 5.375rem;
+    border-bottom: 1px solid var(--color-slate-200);
+  }
+  .sf-ap-readout > div:last-child {
+    border-left: 1px solid var(--color-slate-200);
+  }
+  .sf-ap-readout dt {
+    font-size: 0.8125rem;
+    color: var(--color-slate-500);
+    overflow-wrap: anywhere;
+  }
+  .sf-ap-readout dd {
+    margin-top: 0.1875rem;
+  }
+
+  @media (min-width: 40rem) {
+    .sf-ap {
+      grid-template:
+        "source status trigger" auto
+        "view view view" auto
+        "readout readout readout" auto / auto minmax(0, 1fr) auto;
+      align-items: center;
+    }
+    .sf-ap-source {
+      padding: 0.625rem 0.75rem;
+    }
+    .sf-ap-status {
+      padding: 0 0.5rem;
+    }
+    .sf-ap-view {
+      height: 36rem;
+    }
+    .sf-ap-flat {
+      grid-template-columns: 1.3fr 1fr;
+      padding: 4.5rem 2rem 2rem;
+    }
+    .sf-ap-flat > :first-child {
+      grid-row: span 2;
+    }
+    .sf-ap-readout {
+      grid-template-columns: 1.25fr 1fr 1.15fr;
+    }
+    .sf-ap-readout > div,
+    .sf-ap-readout > div:first-child {
+      grid-column: auto;
+      min-height: 7.125rem;
+      padding: 0.875rem 1.25rem 1rem;
+      border-bottom: 0;
+    }
+    .sf-ap-readout > div + div {
+      border-left: 1px solid var(--color-slate-200);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .sf-ap-view {
+      height: clamp(27rem, 41vw, 32.5rem);
+    }
+    .sf-ap-readout > div,
+    .sf-ap-readout > div:first-child {
+      min-height: 5.875rem;
+    }
+  }
+
+  /* Panels ----------------------------------------------------------------- */
+  .sf-panel {
+    border-radius: 1.25rem;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgb(2 6 23 / 0.08),
+      0 1px 2px rgb(2 6 23 / 0.04),
+      0 16px 36px -22px rgb(2 6 23 / 0.16);
+  }
+
+  /* FAQ -------------------------------------------------------------------- */
+  .sf-faq summary {
+    list-style: none;
+  }
+  .sf-faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .sf-faq summary svg {
+    transition: transform 240ms var(--ease-native);
+  }
+  .sf-faq[open] summary svg {
+    transform: rotate(45deg);
+  }
+  .sf-faq::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size 280ms var(--ease-native),
+      content-visibility 280ms allow-discrete;
+  }
+  .sf-faq[open]::details-content {
+    block-size: auto;
+  }
+
+  /* Dialog: bottom sheet on phones, centred card from 640px ----------------- */
+  .sf-dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: 94dvh;
+    margin: auto 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 1.5rem 1.5rem 0 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: var(--color-slate-900);
+    background: #fff;
+    box-shadow: 0 32px 80px -16px rgb(2 6 23 / 0.45);
+    animation: sf-sheet-in 380ms var(--ease-native) both;
+    transition:
+      transform 160ms ease-in,
+      opacity 160ms ease-in;
+  }
+  .sf-dialog::backdrop {
+    background: rgb(15 23 42 / 0.4);
+    backdrop-filter: blur(6px);
+    animation: sf-fade-in 240ms ease both;
+    transition: opacity 160ms ease-in;
+  }
+  .sf-dialog.is-closing {
+    animation: none;
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+  .sf-dialog.is-closing::backdrop {
+    animation: none;
+    opacity: 0;
+  }
+  @media (min-width: 40rem) {
+    .sf-dialog {
+      width: 25.5rem;
+      margin: auto;
+      border-radius: 1.5rem;
+      animation-name: sf-pop-in;
+    }
+    .sf-dialog.is-closing {
+      transform: scale(0.98);
+    }
+  }
+  html:has(.sf-dialog[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+}
+
+/* Safari and Chrome zero-interpolate to auto only when this is set. */
+:root {
+  interpolate-size: allow-keywords;
+}
+
+@keyframes sf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes sf-draw {
+  from {
+    background-size: 0% 100%;
+  }
+}
+@keyframes sf-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes sf-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sf-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+@keyframes sf-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="sf-"],
+  [class*="sf-"]::backdrop,
+  .sf-faq::details-content,
+  .sf-faq summary svg {
+    animation: none !important;
+    transition: none !important;
+  }
+}
