@@ -470,9 +470,7 @@ export function AgentPipeline3D() {
           </dt>
           <dd className={heard ? 'text-slate-100' : 'text-slate-500'}>
             {heard ? (
-              <>
-                &ldquo;<span className="sf-quote is-on">{line.quote}</span>&rdquo;
-              </>
+              <span className="sf-quote is-on">&ldquo;{line.quote}&rdquo;</span>
             ) : (
               'Listening to transcript…'
             )}

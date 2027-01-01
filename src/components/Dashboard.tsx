@@ -44,6 +44,7 @@ import {
 } from '../api';
 import type {
   AiMode,
+  BillingInterval,
   CallLog,
   CallProvider,
   CrmObjectType,
@@ -516,7 +517,7 @@ function Segmented<T extends string>({
 
 function PropertyPill({ children }: { children: ReactNode }) {
   return (
-    <code className="inline-block max-w-full truncate rounded-md bg-slate-100 px-1.5 py-0.5 text-xs text-slate-700">
+    <code className="inline-block max-w-full break-all rounded-md bg-slate-100 px-1.5 py-0.5 text-xs text-slate-700 sm:break-normal">
       {children}
     </code>
   );
@@ -966,39 +967,39 @@ function PropertyDetail({
 
   return (
     <>
-      <header className="flex items-start gap-4 border-b border-slate-200 py-4 pr-3 pl-6">
-        <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-semibold tracking-tight">{rule.name}</h2>
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            <PropertyPill>{rule.valueProperty}</PropertyPill>
-            <PropertyPill>{rule.reasonProperty}</PropertyPill>
-            <span className="ml-1 text-[13px] text-slate-500">{OBJECT_LABEL[rule.crmObject]}</span>
+      <header className="border-b border-slate-200 py-4 pr-3 pl-5 sm:pl-6">
+        <div className="flex items-center gap-3">
+          <h2 className="min-w-0 flex-1 text-lg font-semibold tracking-tight">{rule.name}</h2>
+          <div className="flex h-9 shrink-0 items-center gap-2.5">
+            <span className="text-[13px] text-slate-600">{rule.enabled ? 'Active' : 'Paused'}</span>
+            <Switch
+              label={`Fill ${rule.name} from new calls`}
+              checked={rule.enabled}
+              disabled={busy !== null}
+              onChange={(next) =>
+                run('toggle', async () =>
+                  onStateChange((await toggleRule(workspace.id, rule.id, next)).state)
+                )
+              }
+            />
           </div>
-          {suggestions.length > 0 && (
-            <button
-              type="button"
-              onClick={() => suggestionsRef.current?.scrollIntoView({ behavior: 'smooth' })}
-              className={`mt-2 inline-flex cursor-pointer items-center gap-1 rounded-md text-[13px] font-medium text-indigo-700 lg:hidden ${FOCUS}`}
-            >
-              <SlidersHorizontal className="size-3.5" aria-hidden />
-              See {plural(suggestions.length, 'suggestion')}
-            </button>
-          )}
+          <CloseButton onClick={onClose} />
         </div>
-        <div className="flex h-9 items-center gap-2.5">
-          <span className="text-[13px] text-slate-600">{rule.enabled ? 'Active' : 'Paused'}</span>
-          <Switch
-            label={`Fill ${rule.name} from new calls`}
-            checked={rule.enabled}
-            disabled={busy !== null}
-            onChange={(next) =>
-              run('toggle', async () =>
-                onStateChange((await toggleRule(workspace.id, rule.id, next)).state)
-              )
-            }
-          />
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pr-2">
+          <PropertyPill>{rule.valueProperty}</PropertyPill>
+          <PropertyPill>{rule.reasonProperty}</PropertyPill>
+          <span className="ml-1 text-[13px] text-slate-500">{OBJECT_LABEL[rule.crmObject]}</span>
         </div>
-        <CloseButton onClick={onClose} />
+        {suggestions.length > 0 && (
+          <button
+            type="button"
+            onClick={() => suggestionsRef.current?.scrollIntoView({ behavior: 'smooth' })}
+            className={`mt-2 inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-md text-[13px] font-medium text-indigo-700 lg:hidden ${FOCUS}`}
+          >
+            <SlidersHorizontal className="size-3.5" aria-hidden />
+            See {plural(suggestions.length, 'suggestion')}
+          </button>
+        )}
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain lg:grid lg:grid-cols-[minmax(0,1fr)_23rem] lg:overflow-hidden">
@@ -2189,6 +2190,7 @@ const isByokMode = (mode: AiMode) =>
 function BillingView({ state, busy, onStateChange, run, notify }: SettingsViewProps) {
   const { workspace, plan, plans, monthlyCallLimit, isByok, integrations } = state;
   const [mode, setMode] = useState<AiMode>(workspace.aiMode);
+  const [interval, setInterval] = useState<BillingInterval>('annual');
   const [key, setKey] = useState('');
 
   useEffect(() => setMode(workspace.aiMode), [workspace.aiMode]);
@@ -2215,13 +2217,13 @@ function BillingView({ state, busy, onStateChange, run, notify }: SettingsViewPr
         notify('ok', `Switched to ${target.name}.`);
         return;
       }
-      const checkout = await startCheckout(workspace.id, target.id);
+      const checkout = await startCheckout(workspace.id, target.id, interval);
       if (checkout.mode === 'stripe' && checkout.checkoutUrl) {
         window.location.href = checkout.checkoutUrl;
         return;
       }
       onStateChange(checkout.state);
-      notify('ok', `Switched to ${target.name} in test billing. No card was charged.`);
+      notify('ok', `Started 7-day ${target.name} (${interval}) trial in sandbox billing. No card was charged.`);
     });
   }
 
@@ -2354,16 +2356,44 @@ function BillingView({ state, busy, onStateChange, run, notify }: SettingsViewPr
             workspace.stripeCustomerId ? `Subscription: ${workspace.subscriptionStatus}` : undefined
           }
           aside={
-            workspace.stripeCustomerId && (
-              <Button loading={busy === 'portal'} disabled={busy !== null} onClick={openPortal}>
-                Manage billing
-              </Button>
-            )
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                role="radiogroup"
+                aria-label="Billing cadence"
+                className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs"
+              >
+                <button
+                  type="button"
+                  onClick={() => setInterval('annual')}
+                  className={`min-h-9 rounded-md px-3 py-1.5 font-medium cursor-pointer transition sm:min-h-8 sm:py-1 ${
+                    interval === 'annual' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+                  }`}
+                >
+                  Annual (save 33%)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInterval('monthly')}
+                  className={`min-h-9 rounded-md px-3 py-1.5 font-medium cursor-pointer transition sm:min-h-8 sm:py-1 ${
+                    interval === 'monthly' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+                  }`}
+                >
+                  Monthly (+50%)
+                </button>
+              </div>
+              {workspace.stripeCustomerId && (
+                <Button loading={busy === 'portal'} disabled={busy !== null} onClick={openPortal}>
+                  Manage billing
+                </Button>
+              )}
+            </div>
           }
         >
           <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">
             {plans.map((p) => {
               const current = p.id === workspace.planId;
+              const price =
+                interval === 'monthly' ? p.priceMonthlyBillingUsd : p.priceMonthlyUsd;
               return (
                 <li
                   key={p.id}
@@ -2373,8 +2403,17 @@ function BillingView({ state, busy, onStateChange, run, notify }: SettingsViewPr
                     <p className="text-sm font-medium text-slate-900">
                       {p.name}
                       <span className="ml-2 font-normal text-slate-600 tabular-nums">
-                        {p.priceMonthlyUsd === 0 ? 'Free' : `$${p.priceMonthlyUsd} a month`}
+                        {p.priceMonthlyUsd === 0
+                          ? 'Free sandbox'
+                          : interval === 'monthly'
+                            ? `$${price}/mo month-to-month`
+                            : `$${price}/mo billed annually`}
                       </span>
+                      {p.trialDays > 0 && (
+                        <span className="ml-2 inline-block whitespace-nowrap rounded-full bg-orange-50 px-2 py-0.5 text-[11px] font-medium text-orange-700">
+                          7-day trial
+                        </span>
+                      )}
                     </p>
                     <p className="mt-0.5 text-sm text-slate-500">
                       {plural(p.includedManagedCalls, 'managed call')},{' '}
@@ -2660,7 +2699,7 @@ export function Dashboard({ state, onStateChange, onBackToLanding, onLogout }: D
   const nav = (
     <nav
       aria-label="Dashboard"
-      className="flex gap-1 overflow-x-auto px-3 pb-2 lg:flex-col lg:gap-6 lg:overflow-visible lg:pb-0"
+      className="flex gap-1 overflow-x-auto px-3 pr-7 pb-2 [mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)] lg:[mask-image:none] lg:flex-col lg:gap-6 lg:overflow-visible lg:pr-3 lg:pb-0"
     >
       {NAV_GROUPS.map((group, i) => (
         <ul key={i} className="flex shrink-0 gap-1 lg:flex-col lg:gap-0.5">
@@ -2670,7 +2709,7 @@ export function Dashboard({ state, onStateChange, onBackToLanding, onLogout }: D
                 type="button"
                 aria-current={view === id ? 'page' : undefined}
                 onClick={() => navigate(id)}
-                className={`flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-sm whitespace-nowrap transition-colors ${FOCUS} focus-visible:-outline-offset-2 ${
+                className={`flex min-h-10 lg:min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-sm whitespace-nowrap transition-colors ${FOCUS} focus-visible:-outline-offset-2 ${
                   view === id
                     ? 'bg-slate-200/70 font-medium text-slate-900'
                     : 'text-slate-600 hover:bg-slate-200/40 hover:text-slate-900'
@@ -2704,7 +2743,7 @@ export function Dashboard({ state, onStateChange, onBackToLanding, onLogout }: D
             type="button"
             onClick={onBackToLanding}
             aria-label="SignalFill home"
-            className={`shrink-0 cursor-pointer rounded-lg transition hover:opacity-85 ${FOCUS}`}
+            className={`grid size-10 lg:size-8 shrink-0 cursor-pointer place-items-center rounded-lg transition hover:opacity-85 ${FOCUS}`}
           >
             <MascotMark className="size-8" />
           </button>
@@ -2712,7 +2751,7 @@ export function Dashboard({ state, onStateChange, onBackToLanding, onLogout }: D
           <button
             type="button"
             onClick={user ? () => run('logout', onLogout) : onBackToLanding}
-            className={`ml-auto shrink-0 cursor-pointer rounded-md text-sm text-slate-600 hover:text-slate-900 lg:hidden ${FOCUS}`}
+            className={`ml-auto inline-flex min-h-10 shrink-0 cursor-pointer items-center rounded-md px-2 text-sm text-slate-600 hover:text-slate-900 lg:hidden ${FOCUS}`}
           >
             {user ? 'Sign out' : 'Sign up'}
           </button>

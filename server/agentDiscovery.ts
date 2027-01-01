@@ -225,7 +225,10 @@ export function registerAgentDiscoveryRoutes(app: Express): void {
   app.get('/pricing.json', (_req: Request, res: Response) => {
     res.json({
       currency: 'USD',
-      billing_interval: 'monthly',
+      default_billing_interval: 'annual',
+      monthly_markup_percent: 50,
+      trial_days: 7,
+      trial_card_required_for_live_crm: true,
       recommended_plan: 'autopilot',
       byok_supported: true,
       plans: Object.values(PLANS)

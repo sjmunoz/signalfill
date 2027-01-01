@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Check, Eye, EyeOff, LoaderCircle, X } from 'lucide-react';
 import { loginDemoGoogle, loginWithPassword, signupWithPassword } from '../api';
-import type { WorkspaceState } from '../types';
+import type { BillingInterval, PlanDefinition, WorkspaceState } from '../types';
 
 export type AuthMode = 'signup' | 'login';
 type StarterPack = 'meddpicc' | 'marketing_ops';
@@ -95,6 +95,8 @@ interface AuthFormProps {
   onModeChange: (mode: AuthMode) => void;
   /** Ask for the email first and reveal the remaining signup fields after it. */
   progressive?: boolean;
+  /** Tighten spacing inside the modal dialog so short viewports keep the submit button visible. */
+  compact?: boolean;
   autoFocusEmail?: boolean;
   initialError?: string | null;
 }
@@ -105,6 +107,7 @@ export function AuthForm({
   onAuthenticated,
   onModeChange,
   progressive = false,
+  compact = false,
   autoFocusEmail = false,
   initialError = null
 }: AuthFormProps) {
@@ -235,14 +238,17 @@ export function AuthForm({
         </p>
       )}
 
-      <div className="flex items-center gap-3 my-4 text-sm text-slate-500" aria-hidden="true">
+      <div
+        className={`flex items-center gap-3 ${compact ? 'my-2.5' : 'my-4'} text-sm text-slate-500`}
+        aria-hidden="true"
+      >
         <span className="h-px flex-1 bg-slate-200" />
         or
         <span className="h-px flex-1 bg-slate-200" />
       </div>
 
       <form onSubmit={handleSubmit} noValidate>
-        <label htmlFor={`${id}-email`} className="block mb-1.5 text-sm font-medium text-slate-800">
+        <label htmlFor={`${id}-email`} className="block mb-1 text-sm font-medium text-slate-800">
           Work email
         </label>
         <input
@@ -265,7 +271,7 @@ export function AuthForm({
           <div>
             <label
               htmlFor={`${id}-name`}
-              className="block mt-3.5 mb-1.5 text-sm font-medium text-slate-800"
+              className={`block ${compact ? 'mt-2.5' : 'mt-3.5'} mb-1 text-sm font-medium text-slate-800`}
             >
               Your name
             </label>
@@ -290,7 +296,7 @@ export function AuthForm({
           <div>
             <label
               htmlFor={`${id}-password`}
-              className="block mt-3 mb-1.5 text-sm font-medium text-slate-800"
+              className={`block ${compact ? 'mt-2' : 'mt-3'} mb-1 text-sm font-medium text-slate-800`}
             >
               Password
             </label>
@@ -394,9 +400,10 @@ interface AuthModalProps {
   initialMode: AuthMode;
   googleOAuthConfigured: boolean;
   onClose: () => void;
-  onAuthenticated: (state: WorkspaceState) => void;
-  /** Name of the paid plan the person picked, if they came from pricing. */
-  planName?: string | null;
+  onAuthenticated: (state: WorkspaceState, interval?: BillingInterval) => void;
+  /** Paid plan the person picked, if they came from pricing. */
+  plan?: PlanDefinition | null;
+  initialInterval?: BillingInterval;
 }
 
 export function AuthModal({
@@ -404,9 +411,11 @@ export function AuthModal({
   googleOAuthConfigured,
   onClose,
   onAuthenticated,
-  planName = null
+  plan = null,
+  initialInterval = 'annual'
 }: AuthModalProps) {
   const [mode, setMode] = useState<AuthMode>(initialMode);
+  const [interval, setInterval] = useState<BillingInterval>(initialInterval);
   const [closing, setClosing] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -438,9 +447,9 @@ export function AuthModal({
         if (e.target === e.currentTarget) setClosing(true);
       }}
     >
-      <div className="p-6 sm:p-7 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <div className="p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <div className="flex items-start justify-between gap-4">
-          <h2 id={titleId} className="text-2xl font-semibold tracking-tight text-slate-950">
+          <h2 id={titleId} className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-950">
             {mode === 'signup' ? 'Create your account' : 'Sign in to SignalFill'}
           </h2>
           <button
@@ -452,13 +461,28 @@ export function AuthModal({
             <X className="w-[18px] h-[18px]" />
           </button>
         </div>
-        <p className="mt-1 mb-5 text-[15px] leading-relaxed text-slate-600">
+        <p className="mt-1 mb-3.5 text-sm leading-snug text-slate-600">
           {mode === 'login'
             ? 'Sign in to open your workspace.'
-            : planName
-              ? `Create your account, then finish ${planName} checkout.`
-              : 'Free for 15 calls a month. No credit card.'}
+            : plan
+              ? interval === 'annual'
+                ? `7 days free, then $${(plan.priceMonthlyUsd * 12).toLocaleString('en-US')}/yr ($${plan.priceMonthlyUsd}/mo) on ${plan.name}. Cancel anytime before day 7.`
+                : `7 days free, then $${plan.priceMonthlyBillingUsd}/mo month-to-month on ${plan.name}. Cancel anytime before day 7.`
+              : 'Explore sample calls in sandbox mode, or start a 7-day trial anytime.'}
         </p>
+
+        {mode === 'signup' && plan && (
+          <Segmented
+            label="Billing cadence"
+            value={interval}
+            onChange={setInterval}
+            options={[
+              { value: 'annual', label: `Annual ($${plan.priceMonthlyUsd}/mo)` },
+              { value: 'monthly', label: `Monthly ($${plan.priceMonthlyBillingUsd}/mo)` }
+            ]}
+            className="mb-3"
+          />
+        )}
 
         <Segmented
           label="Sign up or sign in"
@@ -468,13 +492,15 @@ export function AuthModal({
             { value: 'signup', label: 'Sign up' },
             { value: 'login', label: 'Sign in' }
           ]}
-          className="mb-5"
+          className="mb-3.5"
         />
 
         <AuthForm
           mode={mode}
+          progressive
+          compact
           googleOAuthConfigured={googleOAuthConfigured}
-          onAuthenticated={onAuthenticated}
+          onAuthenticated={(state) => onAuthenticated(state, interval)}
           onModeChange={setMode}
           autoFocusEmail
         />

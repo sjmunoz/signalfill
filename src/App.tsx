@@ -2,13 +2,17 @@ import { useEffect, useState } from 'react';
 import { fetchWorkspaceState, logoutSession, startCheckout } from './api';
 import { Dashboard } from './components/Dashboard';
 import { LandingPage } from './components/LandingPage';
-import type { PlanId, WorkspaceState } from './types';
+import type { BillingInterval, PlanId, WorkspaceState } from './types';
 
 export default function App() {
   const [state, setState] = useState<WorkspaceState | null>(null);
   const [view, setView] = useState<'landing' | 'dashboard'>('landing');
   const [error, setError] = useState<string | null>(null);
   const [authBanner, setAuthBanner] = useState<string | null>(null);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [view]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -56,11 +60,19 @@ export default function App() {
         user={state.user}
         googleOAuthConfigured={state.integrations.googleOAuthConfigured}
         authError={authBanner}
-        onAuthenticated={async (nextState: WorkspaceState, targetPlan?: PlanId) => {
+        onAuthenticated={async (
+          nextState: WorkspaceState,
+          targetPlan?: PlanId,
+          targetInterval: BillingInterval = 'annual'
+        ) => {
           localStorage.setItem('signalfill_workspace_id', nextState.workspace.id);
           if (targetPlan && targetPlan !== 'trial') {
             try {
-              const checkout = await startCheckout(nextState.workspace.id, targetPlan);
+              const checkout = await startCheckout(
+                nextState.workspace.id,
+                targetPlan,
+                targetInterval
+              );
               if (checkout.mode === 'stripe' && checkout.checkoutUrl) {
                 window.location.href = checkout.checkoutUrl;
                 return;
@@ -74,10 +86,12 @@ export default function App() {
           }
           window.location.hash = 'dashboard';
           setView('dashboard');
+          window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
         }}
         onOpenDemo={() => {
           window.location.hash = 'dashboard';
           setView('dashboard');
+          window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
         }}
       />
     );
@@ -90,6 +104,7 @@ export default function App() {
       onBackToLanding={() => {
         window.location.hash = '';
         setView('landing');
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       }}
       onLogout={async () => {
         await logoutSession();
@@ -98,6 +113,7 @@ export default function App() {
         setState(fresh);
         window.location.hash = '';
         setView('landing');
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       }}
     />
   );

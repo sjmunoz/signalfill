@@ -501,17 +501,17 @@ function computeLayout(aspect: number): Layout {
     const width = 6.2;
     const height = width / aspect;
     const top = height / 2;
-    const readWidth = 4.5;
+    const readWidth = 4.35;
     const readH = readWidth / SLIP_ASPECT;
-    const slotWidth = 2.45;
+    const slotWidth = 2.4;
     const boardSize = new THREE.Vector2(slotWidth * 2 + 0.52, slotWidth / SLIP_ASPECT + 0.74);
-    const board = v(0, -top + 0.2 + boardSize.y / 2, 0);
-    const read = v(0, top - 0.78 - readH / 2, 0.1);
-    const wave = v(0, read.y - readH / 2 - 0.68, -0.2);
-    const waveSize = new THREE.Vector2(5.3, 1.05);
-    const hoopR = 0.53;
-    const hoopY = board.y + boardSize.y / 2 + 0.6 + hoopR;
-    const scale = 0.68;
+    const board = v(0, -top + 0.16 + boardSize.y / 2, 0);
+    const read = v(0, top - 0.72 - readH / 2, 0.1);
+    const wave = v(0, read.y - readH / 2 - 0.55, -0.2);
+    const waveSize = new THREE.Vector2(5.0, 0.82);
+    const hoopR = 0.49;
+    const hoopY = board.y + boardSize.y / 2 + 0.9 + hoopR;
+    const scale = 0.64;
     // The scouts share whatever is left between the waveform and the hoops.
     const air = (wave.y - waveSize.y / 2 + hoopY + hoopR) / 2;
     return {
@@ -520,16 +520,16 @@ function computeLayout(aspect: number): Layout {
       read,
       readWidth,
       sink: 0,
-      sourceY: top - 0.62,
+      sourceY: top - 0.56,
       wave,
       waveSize,
       hoops: row(1.98, hoopY, 0),
       hoopR,
       hoopYaw: 0,
-      posts: row(1.86, air - 0.76, 0.7, 0.14),
-      roam: v(0.27, 0.16, 0.35),
+      posts: row(1.86, air - 0.62, 0.7, 0.12),
+      roam: v(0.24, 0.13, 0.3),
       scale,
-      grab: v(0.93, read.y - readH / 2 - 0.75, 1.1),
+      grab: v(0.9, read.y - readH / 2 - 0.62, 1.1),
       board,
       boardSize,
       boardYaw: 0,
@@ -1729,12 +1729,12 @@ export function createAgentScene(options: SceneOptions): AgentScene {
     m.position.copy(l.read);
     m.position.y += drift;
     if (s >= 0) {
-      // Grows up out of the waveform below.
+      // Grows up out of the waveform below, fading in cleanly once past the bars.
       m.position.lerp(l.wave, s);
-      m.position.z += Math.sin(s * Math.PI) * 0.8;
-      m.scale.setScalar(l.readWidth * lerp(1, 0.3, s));
-      m.rotateZ(Math.sin(s * Math.PI) * 0.07);
-      u.uOpacity.value = clamp01((0.98 - s) * 2.2);
+      m.position.z += Math.sin(s * Math.PI) * 0.8 + 0.08 * s;
+      m.scale.setScalar(l.readWidth * lerp(1, 0.34, s));
+      m.rotateZ(Math.sin(s * Math.PI) * 0.06);
+      u.uOpacity.value = clamp01((0.76 - s) * 3.0);
     } else if (l.sink) {
       const gone = Math.min(1, -s);
       // Already-read slips scroll upward as newer lines rise from below.
@@ -2198,18 +2198,18 @@ export function createAgentScene(options: SceneOptions): AgentScene {
     const l = layout;
     place(labels.source, v1.set(l.read.x - l.readWidth / 2, l.sourceY, l.read.z));
     if (labels.board) {
-      if (l.kind === 'wide') {
+      if (l.kind !== 'tall') {
         v1.set(-l.boardSize.x / 2, l.boardSize.y / 2 + 0.14, 0).applyMatrix4(board.matrixWorld);
         place(labels.board, v1);
       }
-      labels.board.style.opacity = l.kind === 'wide' ? '1' : '0';
+      labels.board.style.opacity = l.kind !== 'tall' ? '1' : '0';
     }
     l.hoops.forEach((at, i) => place(labels.rules[i], v1.copy(at).setY(at.y - l.hoopR * 1.06), 0, l.kind === 'tall' ? -7 : 0));
-    // The speech bubble stays off the transcript above it.
-    let top = 34;
+    // The speech bubble stays off the canvas top edge and away from the transcript.
+    let top = 42;
     if (l.kind !== 'wide') {
       v3.copy(l.wave).setY(l.wave.y - l.waveSize.y / 2).project(camera);
-      top = (0.5 - v3.y * 0.5) * view.h + 34;
+      top = Math.max(42, (0.5 - v3.y * 0.5) * view.h + 34);
     }
     v1.copy(scouts[active].root.position).add(v2.set(0, 2.05 * l.scale, 0));
     place(labels.agent, v1, 0, -8, 64, top);

@@ -103,7 +103,7 @@ export function OnboardingWizard({
                     setViewing(step);
                     setError(null);
                   }}
-                  className={`inline-flex items-center gap-2 rounded-md py-1 text-sm transition-colors enabled:cursor-pointer ${FOCUS} ${
+                  className={`inline-flex min-h-9 items-center gap-2 rounded-md px-1.5 py-1 text-sm transition-colors enabled:cursor-pointer ${FOCUS} ${
                     selected
                       ? 'font-medium text-slate-900'
                       : 'text-slate-500 enabled:hover:text-slate-900'
@@ -132,7 +132,7 @@ export function OnboardingWizard({
           type="button"
           disabled={busy !== null}
           onClick={() => run('hide', () => onSetStep(DONE_STEP))}
-          className={`ml-auto cursor-pointer rounded-md text-sm text-slate-500 transition-colors hover:text-slate-900 ${FOCUS}`}
+          className={`ml-auto inline-flex min-h-9 cursor-pointer items-center rounded-md px-2 text-sm text-slate-500 transition-colors hover:text-slate-900 ${FOCUS}`}
         >
           Skip setup
         </button>
@@ -211,6 +211,13 @@ export function OnboardingWizard({
               In HubSpot, open Settings, Integrations, Private Apps. Create an app with read and
               write access to deals and contacts, and no delete scopes. Then paste its token.
             </p>
+            {workspace.planId === 'trial' && (
+              <p className="mb-3 rounded-lg bg-orange-50/70 px-3 py-2 text-xs text-orange-900">
+                Sandbox mode lets you test sample calls freely. Live HubSpot writes require a
+                7-day trial plan under <strong className="font-semibold">AI &amp; Billing</strong>{' '}
+                (annual default, or +50% month-to-month).
+              </p>
+            )}
             <form
               className="flex flex-wrap gap-2"
               onSubmit={(e) => {

@@ -1,29 +1,33 @@
 import crypto from 'node:crypto';
 import { getDb, updateWorkspaceSettings } from './db.js';
 import { PLANS } from './plans.js';
-import type { PlanId, Workspace } from './types.js';
+import type { BillingInterval, PlanId, Workspace } from './types.js';
 
 export function isStripeConfigured(): boolean {
   return Boolean(process.env.STRIPE_SECRET_KEY);
 }
 
-function getPriceIdForPlan(planId: PlanId): string | null {
-  if (planId === 'autopilot') return process.env.STRIPE_PRICE_AUTOPILOT || null;
-  if (planId === 'growth') return process.env.STRIPE_PRICE_GROWTH || null;
-  if (planId === 'scale') return process.env.STRIPE_PRICE_SCALE || null;
+function getPriceIdForPlan(planId: PlanId, interval: BillingInterval): string | null {
+  const key = planId.toUpperCase();
+  const specific = process.env[`STRIPE_PRICE_${key}_${interval.toUpperCase()}`];
+  if (specific) return specific;
+  if (interval === 'annual') {
+    return process.env[`STRIPE_PRICE_${key}`] || null;
+  }
   return null;
 }
 
 export async function createCheckoutSession(params: {
   workspace: Workspace;
   planId: PlanId;
+  interval?: BillingInterval;
   baseUrl: string;
 }): Promise<{
   mode: 'stripe' | 'sandbox';
   checkoutUrl: string | null;
   sessionId?: string;
 }> {
-  const { workspace, planId, baseUrl } = params;
+  const { workspace, planId, interval = 'annual', baseUrl } = params;
   const plan = PLANS[planId];
   if (!plan || plan.priceMonthlyUsd <= 0) {
     throw new Error('Checkout is only required for paid plans (Autopilot, Growth, or Scale).');
@@ -38,7 +42,7 @@ export async function createCheckoutSession(params: {
     }
     updateWorkspaceSettings(workspace.id, {
       planId,
-      subscriptionStatus: 'sandbox_active',
+      subscriptionStatus: 'trialing',
       resetMonthlyCalls: true
     });
     return { mode: 'sandbox', checkoutUrl: null };
@@ -46,25 +50,34 @@ export async function createCheckoutSession(params: {
 
   const body = new URLSearchParams({
     mode: 'subscription',
-    success_url: `${baseUrl}/#dashboard?checkout=success&plan=${planId}`,
+    payment_method_collection: 'always',
+    success_url: `${baseUrl}/#dashboard?checkout=success&plan=${planId}&interval=${interval}`,
     cancel_url: `${baseUrl}/#dashboard?checkout=canceled`,
     client_reference_id: workspace.id,
     customer_email: workspace.email,
     'metadata[workspaceId]': workspace.id,
     'metadata[planId]': planId,
+    'metadata[interval]': interval,
+    'subscription_data[trial_period_days]': String(plan.trialDays || 7),
     'subscription_data[metadata][workspaceId]': workspace.id,
-    'subscription_data[metadata][planId]': planId
+    'subscription_data[metadata][planId]': planId,
+    'subscription_data[metadata][interval]': interval
   });
 
-  const configuredPriceId = getPriceIdForPlan(planId);
+  const configuredPriceId = getPriceIdForPlan(planId, interval);
   if (configuredPriceId) {
     body.set('line_items[0][price]', configuredPriceId);
     body.set('line_items[0][quantity]', '1');
   } else {
+    const unitAmountCents =
+      interval === 'annual' ? plan.priceMonthlyUsd * 12 * 100 : plan.priceMonthlyBillingUsd * 100;
     body.set('line_items[0][price_data][currency]', 'usd');
-    body.set('line_items[0][price_data][unit_amount]', String(plan.priceMonthlyUsd * 100));
-    body.set('line_items[0][price_data][recurring][interval]', 'month');
-    body.set('line_items[0][price_data][product_data][name]', `SignalFill ${plan.name}`);
+    body.set('line_items[0][price_data][unit_amount]', String(unitAmountCents));
+    body.set('line_items[0][price_data][recurring][interval]', interval === 'annual' ? 'year' : 'month');
+    body.set(
+      'line_items[0][price_data][product_data][name]',
+      `SignalFill ${plan.name} (${interval === 'annual' ? 'Annual' : 'Monthly'})`
+    );
     body.set('line_items[0][price_data][product_data][description]', plan.tagline);
     body.set('line_items[0][quantity]', '1');
   }

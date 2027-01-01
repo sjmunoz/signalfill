@@ -1,5 +1,6 @@
 import type {
   AiMode,
+  BillingInterval,
   CallProvider,
   CrmObjectType,
   HubSpotPropertySummary,
@@ -76,7 +77,8 @@ export function signupTrial(input: {
 
 export function startCheckout(
   workspaceId: string,
-  planId: PlanId
+  planId: PlanId,
+  interval: BillingInterval = 'annual'
 ): Promise<{
   mode: 'stripe' | 'sandbox';
   checkoutUrl: string | null;
@@ -84,7 +86,7 @@ export function startCheckout(
 }> {
   return requestJson('/api/billing/checkout', {
     method: 'POST',
-    body: JSON.stringify({ workspaceId, planId })
+    body: JSON.stringify({ workspaceId, planId, interval })
   });
 }
 

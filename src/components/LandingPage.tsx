@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, Copy, Lock, Plus } from 'lucide-react';
-import type { PlanDefinition, PlanId, UserAccount, WorkspaceState } from '../types';
+import type { BillingInterval, PlanDefinition, PlanId, UserAccount, WorkspaceState } from '../types';
 import { AgentPipeline3D, PropertyName } from './AgentPipeline3D';
 import { AuthForm, AuthModal, Segmented } from './AuthModal';
 import { MascotMark, MascotSquad } from './MascotMark';
@@ -11,7 +11,11 @@ interface LandingPageProps {
   user: UserAccount | null;
   googleOAuthConfigured: boolean;
   authError?: string | null;
-  onAuthenticated: (state: WorkspaceState, targetPlan?: PlanId) => void;
+  onAuthenticated: (
+    state: WorkspaceState,
+    targetPlan?: PlanId,
+    targetInterval?: BillingInterval
+  ) => void;
   onOpenDemo: () => void;
 }
 
@@ -278,13 +282,19 @@ function CopySetupPrompt() {
           </span>
         </button>
       </div>
-      <pre
-        tabIndex={0}
-        aria-label="Setup prompt text"
-        className="sf-focus h-80 overflow-y-auto whitespace-pre-wrap wrap-anywhere p-5 text-[13px] leading-relaxed text-slate-700"
-      >
-        {SETUP_PROMPT}
-      </pre>
+      <div className="relative">
+        <pre
+          tabIndex={0}
+          aria-label="Setup prompt text"
+          className="sf-focus h-80 overflow-y-auto whitespace-pre-wrap wrap-anywhere p-5 pb-10 text-[13px] leading-relaxed text-slate-700"
+        >
+          {SETUP_PROMPT}
+        </pre>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-white to-transparent"
+        />
+      </div>
     </div>
   );
 }
@@ -299,11 +309,17 @@ export function LandingPage({
   onAuthenticated,
   onOpenDemo
 }: LandingPageProps) {
-  const [auth, setAuth] = useState<{ mode: AuthMode; plan?: PlanDefinition } | null>(null);
+  const [auth, setAuth] = useState<{
+    mode: AuthMode;
+    plan?: PlanDefinition;
+    interval?: BillingInterval;
+  } | null>(null);
   const [billing, setBilling] = useState<'managed' | 'byok'>('managed');
+  const [interval, setInterval] = useState<BillingInterval>('annual');
   const [signupVisible, setSignupVisible] = useState(true);
   const signupRef = useRef<HTMLDivElement>(null);
   const byok = billing === 'byok';
+  const monthlyBilling = interval === 'monthly';
 
   // The nav button stays hidden while the hero form is visible, so there is only
   // ever one signup action on screen.
@@ -319,16 +335,16 @@ export function LandingPage({
 
   function startSignup(plan?: PlanDefinition) {
     if (user) onOpenDemo();
-    else setAuth({ mode: 'signup', plan });
+    else setAuth({ mode: 'signup', plan, interval });
   }
 
   // Under the headline on desktop, next to the signup form on phones, where the
   // space above the fold belongs to the live example.
   const freeNote = (
     <p className="mt-4 text-[15px] leading-relaxed text-slate-600">
-      Free for 15 calls a month, no credit card. Or{' '}
+      7-day free trial (starts at $99/mo billed annually, or $149/mo monthly). Or{' '}
       <button type="button" onClick={onOpenDemo} className="sf-link">
-        look around the sandbox
+        explore the sandbox
       </button>{' '}
       first.
     </p>
@@ -339,26 +355,27 @@ export function LandingPage({
       {auth && (
         <AuthModal
           initialMode={auth.mode}
-          planName={auth.plan && auth.plan.priceMonthlyUsd > 0 ? auth.plan.name : null}
+          plan={auth.plan && auth.plan.priceMonthlyUsd > 0 ? auth.plan : null}
+          initialInterval={auth.interval ?? interval}
           googleOAuthConfigured={googleOAuthConfigured}
           onClose={() => setAuth(null)}
-          onAuthenticated={(state) => {
+          onAuthenticated={(state, chosenInterval) => {
             setAuth(null);
-            onAuthenticated(state, auth.plan?.id);
+            onAuthenticated(state, auth.plan?.id, chosenInterval);
           }}
         />
       )}
 
       <header className="sticky top-0 z-30 border-b border-slate-950/6 bg-ivory/80 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
-          <a href="#top" className="sf-focus flex items-center gap-2.5 rounded-lg">
-            <MascotMark className="w-8 h-8 shrink-0" />
-            <span className="text-[17px] font-semibold tracking-tight text-slate-950">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <a href="#top" className="sf-focus flex items-center gap-2 sm:gap-2.5 rounded-lg min-w-0">
+            <MascotMark className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" />
+            <span className="text-base sm:text-[17px] font-semibold tracking-tight text-slate-950 truncate">
               SignalFill
             </span>
           </a>
 
-          <nav aria-label="Main" className="flex items-center gap-1 text-[15px]">
+          <nav aria-label="Main" className="flex items-center gap-1 text-sm sm:text-[15px] shrink-0">
             {[
               ['#why-two', 'Why two properties'],
               ['#how-it-works', 'Setup'],
@@ -374,7 +391,11 @@ export function LandingPage({
               </a>
             ))}
             {user ? (
-              <button type="button" onClick={onOpenDemo} className="sf-btn sf-btn-secondary ml-2">
+              <button
+                type="button"
+                onClick={onOpenDemo}
+                className="sf-btn sf-btn-secondary ml-1 sm:ml-2 max-sm:min-h-10 max-sm:px-3"
+              >
                 Dashboard
               </button>
             ) : (
@@ -382,7 +403,7 @@ export function LandingPage({
                 <button
                   type="button"
                   onClick={() => setAuth({ mode: 'login' })}
-                  className="sf-focus min-h-11 rounded-lg px-2 sm:px-3 font-medium whitespace-nowrap text-slate-900 hover:text-slate-600 transition-colors cursor-pointer"
+                  className="sf-focus min-h-10 sm:min-h-11 rounded-lg px-2 sm:px-3 font-medium whitespace-nowrap text-slate-900 hover:text-slate-600 transition-colors cursor-pointer"
                 >
                   Sign in
                 </button>
@@ -390,9 +411,9 @@ export function LandingPage({
                   <button
                     type="button"
                     onClick={() => startSignup()}
-                    className="sf-btn sf-btn-primary sf-fill ml-1 max-sm:px-3.5"
+                    className="sf-btn sf-btn-primary sf-fill ml-0.5 sm:ml-1 max-sm:min-h-10 max-sm:px-3 max-sm:text-sm whitespace-nowrap"
                   >
-                    Start free
+                    Start trial
                   </button>
                 )}
               </>
@@ -403,7 +424,7 @@ export function LandingPage({
 
       <main id="top">
         {/* Hero */}
-        <section className="max-w-7xl mx-auto px-5 sm:px-8 pt-8 pb-20 sm:pt-12 lg:pt-6 lg:[@media(min-height:800px)]:pt-10 lg:pb-28 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_21.5rem] gap-x-14 gap-y-8 lg:gap-y-5 lg:[@media(min-height:800px)]:gap-y-8 items-start">
+        <section className="max-w-7xl mx-auto px-4 sm:px-8 pt-6 pb-16 sm:pt-8 lg:pt-5 lg:pb-20 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_21.5rem] gap-x-12 gap-y-6 lg:gap-y-5 items-start">
           <div>
             <h1 className="text-[2.5rem] sm:text-6xl lg:text-[3.25rem] xl:text-[3.875rem] font-semibold tracking-[-0.045em] leading-none text-slate-950">
               Reps won&rsquo;t update HubSpot.{' '}
@@ -564,56 +585,95 @@ export function LandingPage({
         {/* Pricing */}
         <section id="pricing" className="bg-sand">
           <div className="max-w-7xl mx-auto px-5 sm:px-8 py-20 lg:py-28">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
               <div>
                 <h2 className="text-3xl sm:text-[2.5rem] font-semibold tracking-[-0.03em] leading-[1.1] text-slate-950">
-                  Start free, pay when it&rsquo;s working
+                  7-day free trial before you connect HubSpot
                 </h2>
                 <p className="mt-3 max-w-xl text-lg leading-relaxed text-slate-600">
                   {byok
-                    ? 'Use your own Gemini, Anthropic, or OpenAI key and pay them directly for AI usage.'
-                    : 'Gemini 4 Hydrogen & Claude Sonnet are included, up to your plan’s monthly calls.'}
+                    ? 'Bring your own Gemini, Anthropic, or OpenAI key. Billing defaults to annual after your 7-day trial, or pay +50% month-to-month.'
+                    : 'Gemini 4 Hydrogen & Claude Sonnet are included. Pick annual billing (best rate) or pay +50% month-to-month after your 7-day trial.'}
                 </p>
               </div>
-              <Segmented
-                label="AI billing"
-                value={billing}
-                onChange={setBilling}
-                options={[
-                  { value: 'managed', label: 'AI included' },
-                  { value: 'byok', label: 'Bring your own key' }
-                ]}
-                className="w-full max-w-[21rem] shrink-0"
-              />
+              <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto shrink-0">
+                <Segmented
+                  label="Billing cadence"
+                  value={interval}
+                  onChange={setInterval}
+                  options={[
+                    { value: 'annual', label: 'Annual (save 33%)' },
+                    { value: 'monthly', label: 'Monthly (+50%)' }
+                  ]}
+                  className="w-full sm:w-auto sm:min-w-[19rem]"
+                />
+                <Segmented
+                  label="AI billing"
+                  value={billing}
+                  onChange={setBilling}
+                  options={[
+                    { value: 'managed', label: 'AI included' },
+                    { value: 'byok', label: 'Own AI key' }
+                  ]}
+                  className="w-full sm:w-auto sm:min-w-[16rem]"
+                />
+              </div>
             </div>
 
-            <div className="mt-12 grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="mt-12 grid md:grid-cols-2 xl:grid-cols-4 gap-5">
               {plans.map((plan) => {
                 const featured = plan.id === 'autopilot';
                 const strong = featured ? 'text-white' : 'text-slate-950';
                 const free = plan.priceMonthlyUsd === 0;
+                const price = monthlyBilling ? plan.priceMonthlyBillingUsd : plan.priceMonthlyUsd;
                 const calls = byok ? plan.byokCallsLimit : plan.includedManagedCalls;
                 return (
                   <div
                     key={plan.id}
-                    className={`flex flex-col rounded-[1.25rem] p-6 lg:p-7 ${
+                    className={`flex flex-col rounded-[1.25rem] p-6 ${
                       featured
                         ? 'bg-slate-950 text-slate-300'
                         : 'bg-white text-slate-600 ring-1 ring-slate-950/8'
                     }`}
                   >
-                    <h3 className={`text-lg font-semibold ${strong}`}>{plan.name}</h3>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className={`text-lg font-semibold ${strong}`}>{plan.name}</h3>
+                      {plan.trialDays > 0 && (
+                        <span
+                          className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                            featured
+                              ? 'bg-white/12 text-orange-200'
+                              : 'bg-orange-50 text-orange-700'
+                          }`}
+                        >
+                          7 days free
+                        </span>
+                      )}
+                    </div>
                     <p className="mt-1 text-[15px] leading-relaxed md:min-h-[4.5rem]">
                       {plan.tagline}
                     </p>
-                    <p className="mt-5 flex items-baseline gap-1.5">
-                      <span
-                        className={`text-5xl md:text-4xl lg:text-5xl font-semibold tracking-[-0.04em] tabular-nums ${strong}`}
+                    <div className="mt-5">
+                      <p className="flex items-baseline gap-1.5">
+                        <span
+                          className={`text-4xl xl:text-[2.625rem] font-semibold tracking-[-0.04em] tabular-nums ${strong}`}
+                        >
+                          ${price}
+                        </span>
+                        <span className="text-sm whitespace-nowrap">/ month</span>
+                      </p>
+                      <p
+                        className={`mt-1 text-xs ${
+                          featured ? 'text-slate-400' : 'text-slate-500'
+                        }`}
                       >
-                        ${plan.priceMonthlyUsd}
-                      </span>
-                      <span className="whitespace-nowrap">a month</span>
-                    </p>
+                        {free
+                          ? 'Free sample calls · no card needed'
+                          : monthlyBilling
+                            ? 'Billed month-to-month after 7-day trial'
+                            : `Billed $${(price * 12).toLocaleString('en-US')}/yr after 7-day trial`}
+                      </p>
+                    </div>
                     <p
                       key={billing}
                       className={`sf-fill mt-4 border-y py-3 font-medium ${strong} ${
@@ -650,8 +710,8 @@ export function LandingPage({
                       {user
                         ? 'Open dashboard'
                         : free
-                          ? 'Start free'
-                          : `Get ${plan.name}`}
+                          ? 'Try sandbox'
+                          : `Start 7-day trial`}
                     </button>
                   </div>
                 );
@@ -694,7 +754,7 @@ export function LandingPage({
               onClick={() => startSignup()}
               className="sf-btn sf-btn-lg sf-btn-primary shrink-0 px-7"
             >
-              {user ? 'Open your dashboard' : 'Start free'}
+              {user ? 'Open your dashboard' : 'Start 7-day free trial'}
               <ArrowRight className="w-[18px] h-[18px]" aria-hidden="true" />
             </button>
           </div>

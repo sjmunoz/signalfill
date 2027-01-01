@@ -74,8 +74,22 @@ test('Agent discovery & Claude setup endpoints serve robots.txt, agent.json, ope
 
   const pricingRes = await fetch(`${baseUrl}/pricing.json`);
   assert.equal(pricingRes.status, 200);
-  const pricingJson = (await pricingRes.json()) as { recommended_plan: string };
+  const pricingJson = (await pricingRes.json()) as {
+    recommended_plan: string;
+    default_billing_interval: string;
+    monthly_markup_percent: number;
+    trial_days: number;
+    plans: Array<{ id: string; priceMonthlyUsd: number; priceMonthlyBillingUsd: number; trialDays: number }>;
+  };
   assert.equal(pricingJson.recommended_plan, 'autopilot');
+  assert.equal(pricingJson.default_billing_interval, 'annual');
+  assert.equal(pricingJson.monthly_markup_percent, 50);
+  assert.equal(pricingJson.trial_days, 7);
+  const autopilotPlan = pricingJson.plans.find((p) => p.id === 'autopilot');
+  assert.ok(autopilotPlan);
+  assert.equal(autopilotPlan.priceMonthlyUsd, 99);
+  assert.equal(autopilotPlan.priceMonthlyBillingUsd, 149);
+  assert.equal(autopilotPlan.trialDays, 7);
 });
 
 test('Auth signup, login, session cookie, logout, and demo Google OAuth work end-to-end', async () => {
@@ -415,7 +429,11 @@ test('Stripe checkout sandbox and HMAC-signed Stripe webhook activate plan & res
   const checkoutRes = await fetch(`${baseUrl}/api/billing/checkout`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', cookie },
-    body: JSON.stringify({ workspaceId: trialData.workspace.id, planId: 'autopilot' })
+    body: JSON.stringify({
+      workspaceId: trialData.workspace.id,
+      planId: 'autopilot',
+      interval: 'monthly'
+    })
   });
   assert.equal(checkoutRes.status, 200);
   const checkoutData = (await checkoutRes.json()) as {

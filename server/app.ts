@@ -70,6 +70,7 @@ import {
 } from './webhooks.js';
 import type {
   AiMode,
+  BillingInterval,
   CallProvider,
   CrmObjectType,
   HubspotWriteMode,
@@ -437,11 +438,14 @@ export function createApp(): Express {
     const planRaw = String(req.body?.planId || 'autopilot');
     const planId: PlanId =
       planRaw === 'scale' ? 'scale' : planRaw === 'growth' ? 'growth' : 'autopilot';
+    const interval: BillingInterval =
+      req.body?.interval === 'monthly' ? 'monthly' : 'annual';
 
     try {
       const result = await createCheckoutSession({
         workspace: ws,
         planId,
+        interval,
         baseUrl: getAppBaseUrl(req)
       });
       res.json({

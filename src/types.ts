@@ -1,4 +1,5 @@
 export type PlanId = 'trial' | 'autopilot' | 'growth' | 'scale';
+export type BillingInterval = 'annual' | 'monthly';
 export type CallProvider =
   | 'gong'
   | 'fathom'
@@ -33,6 +34,8 @@ export interface PlanDefinition {
   id: PlanId;
   name: string;
   priceMonthlyUsd: number;
+  priceMonthlyBillingUsd: number;
+  trialDays: number;
   includedManagedCalls: number;
   byokCallsLimit: number | null;
   maxRules: number | null;

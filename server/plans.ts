@@ -3,26 +3,30 @@ import type { AiMode, PlanDefinition, PlanId } from './types.js';
 export const PLANS: Record<PlanId, PlanDefinition> = {
   trial: {
     id: 'trial',
-    name: 'Free Trial',
+    name: 'Sandbox',
     priceMonthlyUsd: 0,
+    priceMonthlyBillingUsd: 0,
+    trialDays: 0,
     includedManagedCalls: 15,
     byokCallsLimit: 50,
     maxRules: 5,
     maxTranscriptChars: 80_000,
     maxMonthlyAiCostUsd: 1.5,
     overagePerCallUsd: 0,
-    tagline: 'Test live webhooks + dual-property HubSpot sync in 2 minutes.',
+    tagline: 'Test prompts on sample calls before connecting HubSpot.',
     features: [
       '15 managed AI calls / month (50 with BYOK)',
       'Up to 5 dual-property prompt rules',
-      'Gong, Fathom, Google Meet & Fireflies webhooks',
-      'HubSpot Fill-Empty-Only & Dry-Run safety modes'
+      'Sample Gong, Fathom & Meet transcripts',
+      'Upgrade to a 7-day trial to sync live HubSpot portals'
     ]
   },
   autopilot: {
     id: 'autopilot',
     name: 'Autopilot',
     priceMonthlyUsd: 99,
+    priceMonthlyBillingUsd: 149,
+    trialDays: 7,
     includedManagedCalls: 200,
     byokCallsLimit: 500,
     maxRules: 20,
@@ -41,6 +45,8 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     id: 'growth',
     name: 'Growth',
     priceMonthlyUsd: 199,
+    priceMonthlyBillingUsd: 299,
+    trialDays: 7,
     includedManagedCalls: 600,
     byokCallsLimit: 1500,
     maxRules: 30,
@@ -59,6 +65,8 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     id: 'scale',
     name: 'Scale',
     priceMonthlyUsd: 299,
+    priceMonthlyBillingUsd: 449,
+    trialDays: 7,
     includedManagedCalls: 1500,
     byokCallsLimit: 5000,
     maxRules: 50,

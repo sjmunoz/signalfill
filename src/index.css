@@ -203,7 +203,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 2.25rem;
+    min-height: 2.5rem;
     padding: 0 0.75rem;
     border-radius: 0.5625rem;
     color: var(--color-slate-600);
@@ -357,7 +357,7 @@
   .sf-ap-view {
     grid-area: view;
     position: relative;
-    height: 33rem;
+    height: 29.5rem;
     overflow: hidden;
     isolation: isolate;
     /* The canvas is transparent: this sweep is the studio backdrop. */
@@ -568,6 +568,12 @@
     color: var(--color-slate-400);
     overflow-wrap: anywhere;
   }
+  .sf-ap-readout > div + div dt {
+    min-height: 2.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
   .sf-ap-readout dd {
     margin-top: 0.25rem;
   }
@@ -587,7 +593,7 @@
       padding: 0 0.5rem;
     }
     .sf-ap-view {
-      height: 36rem;
+      height: 34rem;
     }
     .sf-ap-flat {
       grid-template-columns: 1.3fr 1fr;
@@ -613,11 +619,14 @@
 
   @media (min-width: 64rem) {
     .sf-ap-view {
-      height: clamp(27rem, 41vw, 32.5rem);
+      height: clamp(24rem, 37vw, 29.5rem);
     }
     .sf-ap-readout > div,
     .sf-ap-readout > div:first-child {
-      min-height: 5.5rem;
+      min-height: 5rem;
+    }
+    .sf-ap-readout > div + div dt {
+      min-height: 0;
     }
   }
 
