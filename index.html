@@ -3,17 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SignalFill — Autopilot Call-to-HubSpot Dual-Property Sync</title>
+    <title>SignalFill: Automatic HubSpot Updates From Sales Calls</title>
     <meta
       name="description"
-      content="Receive webhooks from Gong, Fathom, Fireflies, Chorus, and Grain. Run custom AI prompts with Claude Sonnet (or BYOK) and fill two HubSpot properties per insight: the value and the exact transcript reasoning."
+      content="Connect Gong, Fathom, Google Meet, Fireflies, Chorus, or Grain and update two HubSpot properties per rule: the field value and the exact transcript quote that proves it."
     />
     <meta name="robots" content="index, follow" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="SignalFill — Autopilot Call-to-HubSpot Dual-Property Sync" />
+    <meta property="og:title" content="SignalFill: Automatic HubSpot Updates From Sales Calls" />
     <meta
       property="og:description"
-      content="Turn every Gong, Fathom, Google Meet, or Fireflies call into two HubSpot properties: the CRM value and the exact transcript reasoning."
+      content="Turn every Gong, Fathom, Google Meet, or Fireflies call into two HubSpot properties: the field value and the exact transcript quote."
     />
     <meta name="theme-color" content="#fffdf8" />
     <link
@@ -36,14 +36,14 @@
         "name": "SignalFill",
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Web",
-        "description": "Zero-ops RevOps and MarketingOps webhook automation. Ingests call transcripts from Gong, Fathom, Fireflies, Chorus, and Grain, evaluates custom prompts via Claude Sonnet or BYOK, and updates two HubSpot CRM properties per rule: the target value property and the audit reasoning property.",
+        "description": "Call-to-HubSpot automation for RevOps and sales teams. Ingests call transcripts from Gong, Fathom, Google Meet, Fireflies, Chorus, and Grain, evaluates plain-English rules, and updates two HubSpot properties per rule: the target value and the transcript quote.",
         "offers": [
           {
             "@type": "Offer",
-            "name": "Free Trial",
+            "name": "Sandbox",
             "price": "0",
             "priceCurrency": "USD",
-            "description": "15 managed calls/month, up to 5 dual-property prompt rules, HubSpot sandbox & live sync."
+            "description": "15 sample calls included, up to 5 property pairs, sandbox preview before connecting HubSpot."
           },
           {
             "@type": "Offer",
@@ -51,7 +51,7 @@
             "price": "99",
             "priceCurrency": "USD",
             "billingIncrement": "P1M",
-            "description": "200 managed calls/month (500 with BYOK), up to 20 dual-property prompt rules, Gemini 4 Hydrogen & Claude Sonnet."
+            "description": "200 calls a month, up to 20 property pairs, live HubSpot sync with quote proof, 7-day free trial."
           },
           {
             "@type": "Offer",
@@ -59,7 +59,7 @@
             "price": "199",
             "priceCurrency": "USD",
             "billingIncrement": "P1M",
-            "description": "600 managed calls/month (1,500 with BYOK), up to 30 dual-property prompt rules, built-in Claude MCP prompt audit."
+            "description": "600 calls a month, up to 30 property pairs, one-click rule rewrite suggestions, 7-day free trial."
           },
           {
             "@type": "Offer",
@@ -67,13 +67,13 @@
             "price": "299",
             "priceCurrency": "USD",
             "billingIncrement": "P1M",
-            "description": "1,500 managed calls/month (5,000 with BYOK), up to 50 dual-property prompt rules, priority webhook retries."
+            "description": "1,500 calls a month, up to 50 property pairs, backfill guard and priority webhook retries, 7-day free trial."
           }
         ]
       }
     </script>
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-orange-200 selection:text-slate-950">
+  <body class="bg-ivory text-slate-900 antialiased selection:bg-orange-200 selection:text-slate-950">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -13,12 +13,12 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     maxTranscriptChars: 80_000,
     maxMonthlyAiCostUsd: 1.5,
     overagePerCallUsd: 0,
-    tagline: 'Test prompts on sample calls before connecting HubSpot.',
+    tagline: 'Test rules on sample calls before connecting HubSpot.',
     features: [
-      '15 managed AI calls / month (50 with BYOK)',
-      'Up to 5 dual-property prompt rules',
-      'Sample Gong, Fathom & Meet transcripts',
-      'Upgrade to a 7-day trial to sync live HubSpot portals'
+      '15 sample calls included',
+      'Up to 5 property pairs',
+      'Sample Gong, Fathom, and Meet calls',
+      'Preview results before connecting HubSpot'
     ]
   },
   autopilot: {
@@ -33,12 +33,12 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     maxTranscriptChars: 140_000,
     maxMonthlyAiCostUsd: 22.0,
     overagePerCallUsd: 0.25,
-    tagline: 'Zero-ops CRM hygiene on autopilot. Built for solo founders & small teams.',
+    tagline: 'For founders and small teams keeping HubSpot current.',
     features: [
-      '200 managed calls / month (Gemini 4 Hydrogen or Claude Sonnet)',
-      'Up to 500 calls / month with BYOK',
-      'Up to 20 dual-property prompt rules',
-      'Atomic quota + dollar spend circuit breaker'
+      '200 calls a month',
+      'Up to 20 property pairs',
+      'Live HubSpot sync with quote proof',
+      'Hard monthly limit, no surprise overages'
     ]
   },
   growth: {
@@ -53,12 +53,12 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     maxTranscriptChars: 160_000,
     maxMonthlyAiCostUsd: 60.0,
     overagePerCallUsd: 0.2,
-    tagline: 'Built for 3–10 rep teams running daily discovery & pipeline calls.',
+    tagline: 'For 3 to 10 rep teams running daily discovery calls.',
     features: [
-      '600 managed calls / month included',
-      'Up to 1,500 calls / month with BYOK',
-      'Up to 30 dual-property prompt rules',
-      'Built-in Claude MCP prompt tuning & audit'
+      '600 calls a month',
+      'Up to 30 property pairs',
+      'One-click rule rewrite suggestions',
+      'Hard monthly limit, no surprise overages'
     ]
   },
   scale: {
@@ -73,12 +73,12 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     maxTranscriptChars: 200_000,
     maxMonthlyAiCostUsd: 135.0,
     overagePerCallUsd: 0.15,
-    tagline: 'High-volume sales orgs, multi-team pipelines, and RevOps agencies.',
+    tagline: 'For larger teams, multiple pipelines, and agencies.',
     features: [
-      '1,500 managed calls / month included',
-      'Up to 5,000 calls / month with BYOK',
-      'Up to 50 dual-property prompt rules',
-      '72h live-call guard + priority webhook retries'
+      '1,500 calls a month',
+      'Up to 50 property pairs',
+      'Backfill guard and priority webhook retries',
+      'Hard monthly limit, no surprise overages'
     ]
   }
 };

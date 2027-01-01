@@ -2260,8 +2260,7 @@ function BillingView({ state, busy, onStateChange, run, notify }: SettingsViewPr
           )}
           <div className="mt-4 flex items-center justify-between gap-4 rounded-lg bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
             <span>
-              Hard quota and spend circuit breaker active, keeping your account within its monthly
-              limit.
+              Monthly call limits are enforced automatically, so there are no surprise overage bills.
             </span>
           </div>
         </Section>

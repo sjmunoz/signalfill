@@ -456,29 +456,6 @@ export function AuthModal({
             <X className="w-[18px] h-[18px]" />
           </button>
         </div>
-        <p className="mt-1 mb-3.5 text-sm leading-snug text-slate-600">
-          {mode === 'login'
-            ? 'Sign in to open your workspace.'
-            : plan
-              ? interval === 'annual'
-                ? `7 days free, then $${(plan.priceMonthlyUsd * 12).toLocaleString('en-US')}/yr ($${plan.priceMonthlyUsd}/mo) on ${plan.name}. Cancel anytime before day 7.`
-                : `7 days free, then $${plan.priceMonthlyBillingUsd}/mo month-to-month on ${plan.name}. Cancel anytime before day 7.`
-              : 'Explore sample calls in sandbox mode, or start a 7-day trial anytime.'}
-        </p>
-
-        {mode === 'signup' && plan && (
-          <Segmented
-            label="Billing cadence"
-            value={interval}
-            onChange={setInterval}
-            options={[
-              { value: 'annual', label: `Annual ($${plan.priceMonthlyUsd}/mo)` },
-              { value: 'monthly', label: `Monthly ($${plan.priceMonthlyBillingUsd}/mo)` }
-            ]}
-            className="mb-3"
-          />
-        )}
-
         <Segmented
           label="Sign up or sign in"
           value={mode}
@@ -487,8 +464,37 @@ export function AuthModal({
             { value: 'signup', label: 'Sign up' },
             { value: 'login', label: 'Sign in' }
           ]}
-          className="mb-3.5"
+          className="mt-3.5 mb-3.5"
         />
+
+        {mode === 'signup' && plan ? (
+          <div className="mb-4 rounded-xl border border-slate-200 bg-sand/75 p-3">
+            <div className="flex items-baseline justify-between gap-2 text-sm">
+              <span className="font-semibold text-slate-950">{plan.name} plan</span>
+              <span className="text-xs text-slate-600">Cancel anytime before day 7</span>
+            </div>
+            <p className="mt-1 mb-2.5 text-xs leading-snug text-slate-600">
+              {interval === 'annual'
+                ? `7 days free, then $${(plan.priceMonthlyUsd * 12).toLocaleString('en-US')}/yr ($${plan.priceMonthlyUsd}/mo).`
+                : `7 days free, then $${plan.priceMonthlyBillingUsd}/mo billed monthly.`}
+            </p>
+            <Segmented
+              label="Billing cadence"
+              value={interval}
+              onChange={setInterval}
+              options={[
+                { value: 'annual', label: `Annual ($${plan.priceMonthlyUsd}/mo)` },
+                { value: 'monthly', label: `Monthly ($${plan.priceMonthlyBillingUsd}/mo)` }
+              ]}
+            />
+          </div>
+        ) : (
+          <p className="mb-3.5 text-sm leading-snug text-slate-600">
+            {mode === 'login'
+              ? 'Sign in to open your workspace.'
+              : 'Explore sample calls in sandbox mode, or start a 7-day trial anytime.'}
+          </p>
+        )}
 
         <AuthForm
           mode={mode}
