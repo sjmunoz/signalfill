@@ -12,18 +12,24 @@ const RULES = [
   {
     name: 'Economic buyer',
     listensFor: 'Who signs off?',
+    valueLabel: 'Economic buyer',
+    reasonLabel: 'Economic buyer reason',
     valueProperty: 'meddpicc_economic_buyer',
     reasonProperty: 'meddpicc_economic_buyer_reason'
   },
   {
     name: 'Budget',
     listensFor: 'What can they spend?',
+    valueLabel: 'Budget',
+    reasonLabel: 'Budget reason',
     valueProperty: 'budget_confirmed_amount',
     reasonProperty: 'budget_confirmed_reason'
   },
   {
     name: 'Competitor',
     listensFor: 'What else is in play?',
+    valueLabel: 'Competitor',
+    reasonLabel: 'Competitor reason',
     valueProperty: 'primary_competitor',
     reasonProperty: 'primary_competitor_reason'
   }
@@ -198,6 +204,7 @@ export function AgentPipeline3D() {
 
   const hostRef = useRef<HTMLDivElement>(null);
   const sourceRef = useRef<HTMLDivElement>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
   const agentRef = useRef<HTMLDivElement>(null);
   const ruleRefs = useRef<(HTMLDivElement | null)[]>([]);
   const sceneRef = useRef<AgentScene | null>(null);
@@ -286,9 +293,11 @@ export function AgentPipeline3D() {
         host,
         labels: {
           source: sourceRef.current,
+          board: boardRef.current ?? undefined,
           agent: agentRef.current,
           rules: ruleRefs.current.filter((el) => el !== null)
         },
+        rules: RULES.map((r) => ({ valueLabel: r.valueLabel, reasonLabel: r.reasonLabel })),
         still: reduced,
         onBeat: arrive,
         onFinish: finish,
@@ -394,6 +403,11 @@ export function AgentPipeline3D() {
             <b className="text-white">{call.recorder} call</b> {call.company}
           </span>
         </div>
+        <div ref={boardRef} className="sf-ap-tag sf-ap-tag-board text-slate-300">
+          <span>
+            <b className="text-white">HubSpot deal</b> {call.company}
+          </span>
+        </div>
         <div role="group" aria-label="Business rules" className="sf-ap-rules">
           {RULES.map((r, i) => (
             <div
@@ -434,7 +448,7 @@ export function AgentPipeline3D() {
               <span className={`sf-mark ${heard ? 'is-on' : ''}`}>{line.quote}</span>
             </p>
             <p key={`${recorder}-${ruleIndex}-v-${done}`} className="sf-ap-paper sf-fill" data-empty={!done}>
-              <small className={done ? undefined : 'text-slate-300'}>HubSpot value</small>
+              <small className={done ? undefined : 'text-slate-300'}>{rule.valueLabel}</small>
               <b>{done ? line.value : ''}</b>
             </p>
             <p
@@ -442,7 +456,7 @@ export function AgentPipeline3D() {
               className="sf-ap-paper is-proof sf-fill"
               data-empty={!done}
             >
-              <small className={done ? undefined : 'text-slate-300'}>HubSpot reason</small>
+              <small className={done ? undefined : 'text-slate-300'}>{rule.reasonLabel}</small>
               {done ? `“${line.quote}”` : ''}
             </p>
           </div>
@@ -454,36 +468,48 @@ export function AgentPipeline3D() {
           <dt>
             {call.speaker}, {line.time}
           </dt>
-          <dd className={heard ? 'text-slate-700' : 'text-slate-400'}>
+          <dd className={heard ? 'text-slate-100' : 'text-slate-500'}>
             {heard ? (
               <>
                 &ldquo;<span className="sf-quote is-on">{line.quote}</span>&rdquo;
               </>
             ) : (
-              'Still listening'
+              'Listening to transcript…'
             )}
           </dd>
         </div>
         <div>
           <dt>
-            <PropertyName name={rule.valueProperty} />
+            <span
+              aria-hidden="true"
+              className={`inline-block w-1.5 h-1.5 rounded-full mr-2 align-middle transition-colors ${
+                done ? 'bg-emerald-400' : 'bg-slate-600'
+              }`}
+            />
+            {rule.valueLabel}
           </dt>
-          <dd key={`v${done}`} className={done ? 'sf-wipe font-semibold text-slate-950' : 'text-slate-400'}>
-            {done ? line.value : 'Empty'}
+          <dd key={`v${done}`} className={done ? 'sf-wipe font-semibold text-white' : 'text-slate-500'}>
+            {done ? line.value : 'Waiting'}
           </dd>
         </div>
         <div>
           <dt>
-            <PropertyName name={rule.reasonProperty} />
+            <span
+              aria-hidden="true"
+              className={`inline-block w-1.5 h-1.5 rounded-full mr-2 align-middle transition-colors ${
+                done ? 'bg-emerald-400' : 'bg-slate-600'
+              }`}
+            />
+            {rule.reasonLabel}
           </dt>
-          <dd key={`r${done}`} className={done ? 'sf-wipe text-slate-700' : 'text-slate-400'}>
-            {done ? line.reason : 'Empty'}
+          <dd key={`r${done}`} className={done ? 'sf-wipe text-slate-300' : 'text-slate-500'}>
+            {done ? line.reason : 'Waiting'}
           </dd>
         </div>
       </dl>
 
       <p role="status" className="sr-only">
-        {announce && done ? `${rule.valueProperty} set to ${line.value}. ${status.stored}.` : ''}
+        {announce && done ? `${rule.valueLabel} set to ${line.value}. ${status.stored}.` : ''}
       </p>
     </section>
   );

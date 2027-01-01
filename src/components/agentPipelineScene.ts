@@ -28,11 +28,18 @@ export interface SceneLabels {
   source: HTMLElement;
   rules: HTMLElement[];
   agent: HTMLElement;
+  board?: HTMLElement;
+}
+
+export interface SceneRule {
+  valueLabel: string;
+  reasonLabel: string;
 }
 
 export interface SceneOptions {
   host: HTMLElement;
   labels: SceneLabels;
+  rules?: SceneRule[];
   /** Render composed stills instead of animating. */
   still: boolean;
   onBeat: (beat: Beat) => void;
@@ -499,29 +506,30 @@ function computeLayout(aspect: number): Layout {
     const slotWidth = 2.45;
     const boardSize = new THREE.Vector2(slotWidth * 2 + 0.52, slotWidth / SLIP_ASPECT + 0.74);
     const board = v(0, -top + 0.2 + boardSize.y / 2, 0);
-    const wave = v(0, top - 1.28, -0.2);
-    const read = v(0, wave.y - 0.56 - readH / 2, 0.1);
+    const read = v(0, top - 0.78 - readH / 2, 0.1);
+    const wave = v(0, read.y - readH / 2 - 0.68, -0.2);
+    const waveSize = new THREE.Vector2(5.3, 1.05);
     const hoopR = 0.53;
     const hoopY = board.y + boardSize.y / 2 + 0.6 + hoopR;
     const scale = 0.68;
-    // The scouts share whatever is left between the transcript and the hoops.
-    const air = (read.y - readH / 2 + hoopY + hoopR) / 2;
+    // The scouts share whatever is left between the waveform and the hoops.
+    const air = (wave.y - waveSize.y / 2 + hoopY + hoopR) / 2;
     return {
       kind,
       height,
       read,
       readWidth,
       sink: 0,
-      sourceY: top - 0.66,
+      sourceY: top - 0.62,
       wave,
-      waveSize: new THREE.Vector2(5.3, 1.15),
+      waveSize,
       hoops: row(1.98, hoopY, 0),
       hoopR,
       hoopYaw: 0,
       posts: row(1.86, air - 0.76, 0.7, 0.14),
       roam: v(0.27, 0.16, 0.35),
       scale,
-      grab: v(0.93, read.y - readH / 2 - 1, 1.1),
+      grab: v(0.93, read.y - readH / 2 - 0.75, 1.1),
       board,
       boardSize,
       boardYaw: 0,
@@ -538,8 +546,8 @@ function computeLayout(aspect: number): Layout {
     const readH = readWidth / SLIP_ASPECT;
     const slotWidth = 2.25;
     const boardSize = new THREE.Vector2(slotWidth * 2 + 0.56, slotWidth / SLIP_ASPECT + 0.8);
-    const wave = v(-width / 2 + 0.5 + readWidth / 2, top - 1.3, -0.2);
-    const read = v(wave.x, wave.y - 0.62 - readH / 2, 0.1);
+    const read = v(-width / 2 + 0.5 + readWidth / 2, top - 0.85 - readH / 2, 0.1);
+    const wave = v(read.x, read.y - readH / 2 - 0.72, -0.2);
     const hoopR = 0.78;
     const hoopY = -top + 0.82 + hoopR;
     return {
@@ -548,17 +556,17 @@ function computeLayout(aspect: number): Layout {
       read,
       readWidth,
       sink: 0,
-      sourceY: top - 0.55,
+      sourceY: top - 0.62,
       wave,
-      waveSize: new THREE.Vector2(readWidth, 1.3),
+      waveSize: new THREE.Vector2(readWidth, 1.15),
       hoops: row(3.1, hoopY, 0),
       hoopR,
       hoopYaw: 0,
       posts: row(3.1, hoopY + hoopR + 0.58, 0.6, 0.15),
       roam: v(0.42, 0.18, 0.4),
       scale: 0.9,
-      grab: v(read.x + readWidth / 2 - 0.5, read.y - readH / 2 - 0.9, 1.1),
-      board: v(width / 2 - 0.55 - boardSize.x / 2, read.y + 0.3, 0),
+      grab: v(read.x + readWidth / 2 - 0.5, read.y - readH / 2 - 0.7, 1.1),
+      board: v(width / 2 - 0.55 - boardSize.x / 2, read.y - 0.25, 0),
       boardSize,
       boardYaw: 0,
       slots: [-1, 1].map((n) => v(n * (slotWidth / 2 + 0.1), -0.2, 0)),
@@ -580,17 +588,17 @@ function computeLayout(aspect: number): Layout {
   const hoopX = right - 1.95;
   const hoopR = 0.66;
   const air = hoopX - hoopR - left;
-  const wave = v(laneX, 1.98, -0.2);
-  const read = v(laneX, 0.18, 0.2);
+  const wave = v(laneX, -2.32, -0.2);
+  const read = v(laneX, -0.5, 0.2);
   return {
     kind,
     height,
     read,
     readWidth,
-    sink: readH + 0.16,
+    sink: readH + 0.04,
     sourceY: 2.72,
     wave,
-    waveSize: new THREE.Vector2(readWidth, 1.7),
+    waveSize: new THREE.Vector2(readWidth, 1.35),
     hoops: [2.3, 0.18, -1.94].map((y) => v(hoopX, y, 0)),
     hoopR,
     hoopYaw: -0.5,
@@ -1178,27 +1186,16 @@ export function createAgentScene(options: SceneOptions): AgentScene {
   const emerald = vinyl(EMERALD_VINYL, { roughness: 0.5, clearcoat: 0.15 });
   const white = keep(new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }));
   /** Slot names are printed on the board, so anything flying past covers them. */
-  const printName = (name: string) => {
-    const { canvas: c, ctx } = makeCanvas(512, 64);
-    ctx.textBaseline = 'middle';
-    ctx.font = `400 44px ${FONT}`;
-    ctx.fillStyle = '#cbd5e1';
-    ctx.fillText('HubSpot', 2, 34);
-    const x = ctx.measureText('HubSpot ').width + 2;
-    ctx.font = `600 44px ${FONT}`;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(name, x, 34);
-    const map = keep(new THREE.CanvasTexture(c));
-    map.colorSpace = THREE.SRGBColorSpace;
-    map.anisotropy = anisotropy;
-    return new THREE.Mesh(
-      nameGeometry,
-      keep(new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false }))
-    );
-  };
-  const nameGeometry = keep(new THREE.PlaneGeometry(1, 1 / 8).translate(0.5, 0, 0));
+  const nameGeometry = keep(new THREE.PlaneGeometry(1.5, 1 / 8).translate(0.75, 0, 0));
   const LIP = new THREE.Color('#4b5d7c');
-  const slots = ['Value', 'Reason'].map((text) => {
+  const ruleNames: SceneRule[] = options.rules?.length
+    ? options.rules
+    : [
+        { valueLabel: 'Economic buyer', reasonLabel: 'Economic buyer reason' },
+        { valueLabel: 'Budget', reasonLabel: 'Budget reason' },
+        { valueLabel: 'Competitor', reasonLabel: 'Competitor reason' }
+      ];
+  const slots = [0, 1].map(() => {
     const group = new THREE.Group();
     const plate = mesh(slotGeometry, slotFloor, false);
     const lipMaterial = keep(new THREE.MeshBasicMaterial({ color: LIP, toneMapped: false }));
@@ -1214,10 +1211,54 @@ export function createAgentScene(options: SceneOptions): AgentScene {
     long.rotation.z = -0.62;
     badge.add(mesh(badgeGeometry, emerald, false, false), short, long);
     badge.scale.setScalar(0);
-    const name = printName(text);
+    const { canvas: nameCanvas, ctx: nameCtx } = makeCanvas(768, 64);
+    const nameMap = keep(new THREE.CanvasTexture(nameCanvas));
+    nameMap.colorSpace = THREE.SRGBColorSpace;
+    nameMap.anisotropy = anisotropy;
+    const name = new THREE.Mesh(
+      nameGeometry,
+      keep(new THREE.MeshBasicMaterial({ map: nameMap, transparent: true, depthWrite: false, toneMapped: false }))
+    );
     board.add(group, badge, name);
-    return { group, badge, name, lip: lipMaterial, flash: 0, done: 0 };
+    return { group, badge, name, nameCtx, nameMap, lip: lipMaterial, flash: 0, done: 0 };
   });
+
+  function drawSlotLabels(ruleIndex: number) {
+    const rule = ruleNames[ruleIndex] ?? ruleNames[0];
+    const entries = [rule.valueLabel, rule.reasonLabel];
+    entries.forEach((label, side) => {
+      const slot = slots[side];
+      const ctx = slot.nameCtx;
+      ctx.clearRect(0, 0, 768, 64);
+      ctx.textBaseline = 'middle';
+      const suffix = side === 1 && label.endsWith(' reason') ? ' reason' : '';
+      const main = suffix ? label.slice(0, -suffix.length) : label;
+      let size = 40;
+      const measure = (pxSize: number) => {
+        ctx.font = `600 ${pxSize}px ${FONT}`;
+        const mainW = ctx.measureText(main).width;
+        ctx.font = `400 ${pxSize}px ${FONT}`;
+        const sufW = suffix ? ctx.measureText(suffix).width : 0;
+        return { mainW, total: mainW + sufW };
+      };
+      let metrics = measure(size);
+      // Keep every label inside even the narrowest stacked mobile slot width.
+      while (metrics.total > 470 && size > 28) {
+        size -= 2;
+        metrics = measure(size);
+      }
+      ctx.font = `600 ${size}px ${FONT}`;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(main, 2, 34);
+      if (suffix) {
+        ctx.font = `400 ${size}px ${FONT}`;
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(suffix, 2 + metrics.mainW, 34);
+      }
+      slot.nameMap.needsUpdate = true;
+    });
+  }
+  drawSlotLabels(0);
 
   /* The Scout Squad. ---------------------------------------------------------- */
   const v0 = new THREE.Vector3();
@@ -1688,21 +1729,22 @@ export function createAgentScene(options: SceneOptions): AgentScene {
     m.position.copy(l.read);
     m.position.y += drift;
     if (s >= 0) {
-      // Grows out of the waveform.
+      // Grows up out of the waveform below.
       m.position.lerp(l.wave, s);
       m.position.z += Math.sin(s * Math.PI) * 0.8;
       m.scale.setScalar(l.readWidth * lerp(1, 0.3, s));
-      m.rotateZ(Math.sin(s * Math.PI) * -0.07);
+      m.rotateZ(Math.sin(s * Math.PI) * 0.07);
       u.uOpacity.value = clamp01((0.98 - s) * 2.2);
     } else if (l.sink) {
       const gone = Math.min(1, -s);
-      m.position.y += s * l.sink;
+      // Already-read slips scroll upward as newer lines rise from below.
+      m.position.y -= s * l.sink;
       m.position.z -= gone * 0.4;
       m.scale.setScalar(l.readWidth * (1 - gone * 0.14));
       m.rotateZ(gone * 0.02 * Math.sin(time * 0.7 + slip.mesh.id));
       u.uOpacity.value = clamp01((1.75 + s) / 0.75) * (1 - gone * lerp(0.15, 0.5, hushed));
     } else {
-      // No room below on squarer stages, so read lines are dealt off to the left.
+      // No room above on squarer stages, so read lines are dealt off to the left.
       m.position.x += s * (l.readWidth + 1);
       m.position.z -= 0.3;
       m.rotateZ(-s * 0.12);
@@ -2155,11 +2197,18 @@ export function createAgentScene(options: SceneOptions): AgentScene {
   function updateOverlay() {
     const l = layout;
     place(labels.source, v1.set(l.read.x - l.readWidth / 2, l.sourceY, l.read.z));
+    if (labels.board) {
+      if (l.kind === 'wide') {
+        v1.set(-l.boardSize.x / 2, l.boardSize.y / 2 + 0.14, 0).applyMatrix4(board.matrixWorld);
+        place(labels.board, v1);
+      }
+      labels.board.style.opacity = l.kind === 'wide' ? '1' : '0';
+    }
     l.hoops.forEach((at, i) => place(labels.rules[i], v1.copy(at).setY(at.y - l.hoopR * 1.06), 0, l.kind === 'tall' ? -7 : 0));
     // The speech bubble stays off the transcript above it.
     let top = 34;
     if (l.kind !== 'wide') {
-      v3.copy(l.read).setY(l.read.y - l.readWidth / SLIP_ASPECT / 2).project(camera);
+      v3.copy(l.wave).setY(l.wave.y - l.waveSize.y / 2).project(camera);
       top = (0.5 - v3.y * 0.5) * view.h + 34;
     }
     v1.copy(scouts[active].root.position).add(v2.set(0, 2.05 * l.scale, 0));
@@ -2378,6 +2427,7 @@ export function createAgentScene(options: SceneOptions): AgentScene {
     },
     play(rule) {
       active = rule;
+      drawSlotLabels(rule);
       // Two slots for the rule being worked on, so they start empty every time.
       seated = [-1, -1];
       landed = [false, false];

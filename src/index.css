@@ -293,8 +293,8 @@
     grid-template:
       "source source" auto
       "view view" auto
-      "status trigger" auto
-      "readout readout" auto / minmax(0, 1fr) auto;
+      "readout readout" auto
+      "status trigger" auto / minmax(0, 1fr) auto;
     align-items: center;
   }
   .sf-ap-source {
@@ -404,8 +404,12 @@
   .sf-ap-view:not([data-stage="3d"]) .sf-ap-tag {
     visibility: hidden;
   }
-  .sf-ap-tag-source > span {
+  .sf-ap-tag-source > span,
+  .sf-ap-tag-board > span {
     transform: translateY(-100%);
+  }
+  .sf-ap-tag-board {
+    transition: opacity 180ms ease;
   }
   .sf-ap-tag-agent,
   .sf-ap-tag-rule {
@@ -535,30 +539,37 @@
     grid-area: readout;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-top: 1px solid var(--color-slate-200);
+    background: #0b1120;
+    border-top: 1px solid rgb(255 255 255 / 0.09);
     font-size: 0.875rem;
     line-height: 1.25rem;
+    color: var(--color-slate-200);
+  }
+  .sf-ap-readout .sf-quote.is-on {
+    color: #fff7ed;
+    background: linear-gradient(rgb(249 115 22 / 0.24), rgb(249 115 22 / 0.24)) no-repeat 0 0 / 100% 100%;
   }
   .sf-ap-readout > div {
     /* Fits the longest sample, so the page never jumps between rules. */
-    min-height: 7.875rem;
-    padding: 0.625rem 1rem 0.75rem;
+    min-height: 7rem;
+    padding: 0.75rem 1rem 1rem;
   }
   .sf-ap-readout > div:first-child {
     grid-column: 1 / -1;
-    min-height: 5.375rem;
-    border-bottom: 1px solid var(--color-slate-200);
+    min-height: 4.875rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
   }
   .sf-ap-readout > div:last-child {
-    border-left: 1px solid var(--color-slate-200);
+    border-left: 1px solid rgb(255 255 255 / 0.08);
   }
   .sf-ap-readout dt {
-    font-size: 0.8125rem;
-    color: var(--color-slate-500);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-slate-400);
     overflow-wrap: anywhere;
   }
   .sf-ap-readout dd {
-    margin-top: 0.1875rem;
+    margin-top: 0.25rem;
   }
 
   @media (min-width: 40rem) {
@@ -591,12 +602,12 @@
     .sf-ap-readout > div,
     .sf-ap-readout > div:first-child {
       grid-column: auto;
-      min-height: 7.125rem;
+      min-height: 6.25rem;
       padding: 0.875rem 1.25rem 1rem;
       border-bottom: 0;
     }
     .sf-ap-readout > div + div {
-      border-left: 1px solid var(--color-slate-200);
+      border-left: 1px solid rgb(255 255 255 / 0.08);
     }
   }
 
@@ -606,7 +617,7 @@
     }
     .sf-ap-readout > div,
     .sf-ap-readout > div:first-child {
-      min-height: 5.875rem;
+      min-height: 5.5rem;
     }
   }
 
