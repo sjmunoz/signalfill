@@ -377,7 +377,7 @@ export function AgentPipeline3D() {
           type="button"
           onClick={togglePause}
           aria-label={paused ? 'Play animation' : 'Pause animation'}
-          className="sf-ap-pause"
+          className="sf-ap-pause text-slate-300 hover:text-white focus-visible:outline-orange-400"
         >
           {paused ? (
             <Play className="w-4 h-4" aria-hidden="true" />
@@ -387,11 +387,11 @@ export function AgentPipeline3D() {
         </button>
       )}
 
-      <div ref={hostRef} className="sf-ap-view" data-stage={stage} data-beat={beat}>
+      <div ref={hostRef} className="sf-ap-view bg-[#0b1120] bg-none" data-stage={stage} data-beat={beat}>
         {/* The scene positions these over the 3D objects they name. */}
-        <div ref={sourceRef} className="sf-ap-tag sf-ap-tag-source">
+        <div ref={sourceRef} className="sf-ap-tag sf-ap-tag-source text-slate-200">
           <span>
-            <b>{call.recorder} call</b> {call.company}
+            <b className="text-white">{call.recorder} call</b> {call.company}
           </span>
         </div>
         <div role="group" aria-label="Business rules" className="sf-ap-rules">
@@ -403,15 +403,26 @@ export function AgentPipeline3D() {
               }}
               className="sf-ap-tag sf-ap-tag-rule"
             >
-              <button type="button" aria-pressed={i === ruleIndex} onClick={() => pickRule(i)}>
-                <b>{r.name}</b>
-                <span>{r.listensFor}</span>
+              <button
+                type="button"
+                aria-pressed={i === ruleIndex}
+                onClick={() => pickRule(i)}
+                className="group focus-visible:outline-orange-400 [text-shadow:0_0_6px_#0b1120,0_0_2px_#0b1120]"
+              >
+                <b
+                  className={
+                    i === ruleIndex && heard ? 'text-orange-300' : 'text-slate-100 group-hover:text-white'
+                  }
+                >
+                  {r.name}
+                </b>
+                <span className="text-slate-300">{r.listensFor}</span>
               </button>
             </div>
           ))}
         </div>
         <div ref={agentRef} aria-hidden="true" className="sf-ap-tag sf-ap-tag-agent">
-          <span>{SCOUT_SAYS[beat]}</span>
+          <span className={`text-ink ${heard ? 'bg-signal-soft' : 'bg-ivory'}`}>{SCOUT_SAYS[beat]}</span>
         </div>
 
         {flat && (
@@ -423,7 +434,7 @@ export function AgentPipeline3D() {
               <span className={`sf-mark ${heard ? 'is-on' : ''}`}>{line.quote}</span>
             </p>
             <p key={`${recorder}-${ruleIndex}-v-${done}`} className="sf-ap-paper sf-fill" data-empty={!done}>
-              <small>HubSpot value</small>
+              <small className={done ? undefined : 'text-slate-300'}>HubSpot value</small>
               <b>{done ? line.value : ''}</b>
             </p>
             <p
@@ -431,7 +442,7 @@ export function AgentPipeline3D() {
               className="sf-ap-paper is-proof sf-fill"
               data-empty={!done}
             >
-              <small>HubSpot reason</small>
+              <small className={done ? undefined : 'text-slate-300'}>HubSpot reason</small>
               {done ? `“${line.quote}”` : ''}
             </p>
           </div>
