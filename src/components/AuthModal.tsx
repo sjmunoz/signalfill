@@ -230,13 +230,8 @@ export function AuthForm({
         ) : (
           <GoogleIcon />
         )}
-        Continue with Google
+        {googleOAuthConfigured ? 'Continue with Google' : 'Continue with Google (demo)'}
       </button>
-      {!googleOAuthConfigured && (
-        <p className="mt-2 text-center text-[13px] text-slate-600">
-          Demo server: this opens a shared sample account.
-        </p>
-      )}
 
       <div
         className={`flex items-center gap-3 ${compact ? 'my-2.5' : 'my-4'} text-sm text-slate-500`}

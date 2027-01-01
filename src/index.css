@@ -287,19 +287,19 @@
   }
 
 
-  /* One grid, two arrangements: phones put the controls under the scene. */
+  /* One grid, two arrangements: phones keep all controls in the top header cleanly. */
   .sf-ap {
     display: grid;
     grid-template:
       "source source" auto
+      "status trigger" auto
       "view view" auto
-      "readout readout" auto
-      "status trigger" auto / minmax(0, 1fr) auto;
+      "readout readout" auto / minmax(0, 1fr) auto;
     align-items: center;
   }
   .sf-ap-source {
     grid-area: source;
-    padding: 0.5rem;
+    padding: 0.5rem 0.5rem 0.25rem;
   }
   .sf-ap-status {
     grid-area: status;
@@ -308,8 +308,8 @@
     gap: 0.5rem;
     min-width: 0;
     min-height: 2.5rem;
-    padding-inline: 1rem 0.75rem;
-    font-size: 0.9375rem;
+    padding-inline: 1rem 0.5rem;
+    font-size: 0.875rem;
     font-weight: 500;
     line-height: 1.25rem;
     color: var(--color-slate-900);
@@ -327,7 +327,7 @@
   }
   .sf-ap-trigger {
     grid-area: trigger;
-    margin: 0.625rem 0.75rem 0.625rem 0;
+    margin: 0.25rem 0.5rem 0.5rem 0;
   }
   .sf-ap-pause {
     grid-area: view;
@@ -538,29 +538,24 @@
   .sf-ap-readout {
     grid-area: readout;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     background: #0b1120;
     border-top: 1px solid rgb(255 255 255 / 0.09);
     font-size: 0.875rem;
-    line-height: 1.25rem;
+    line-height: 1.35rem;
     color: var(--color-slate-200);
   }
   .sf-ap-readout .sf-quote.is-on {
     color: #fff7ed;
+    padding: 0.1em 0.35em;
     background: linear-gradient(rgb(249 115 22 / 0.24), rgb(249 115 22 / 0.24)) no-repeat 0 0 / 100% 100%;
   }
   .sf-ap-readout > div {
-    /* Fits the longest sample, so the page never jumps between rules. */
-    min-height: 7rem;
-    padding: 0.75rem 1rem 1rem;
+    min-height: 0;
+    padding: 0.6875rem 1rem;
   }
-  .sf-ap-readout > div:first-child {
-    grid-column: 1 / -1;
-    min-height: 4.875rem;
-    border-bottom: 1px solid rgb(255 255 255 / 0.08);
-  }
-  .sf-ap-readout > div:last-child {
-    border-left: 1px solid rgb(255 255 255 / 0.08);
+  .sf-ap-readout > div + div {
+    border-top: 1px solid rgb(255 255 255 / 0.08);
   }
   .sf-ap-readout dt {
     font-size: 0.75rem;
@@ -568,14 +563,8 @@
     color: var(--color-slate-400);
     overflow-wrap: anywhere;
   }
-  .sf-ap-readout > div + div dt {
-    min-height: 2.25rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
   .sf-ap-readout dd {
-    margin-top: 0.25rem;
+    margin-top: 0.2rem;
   }
 
   @media (min-width: 40rem) {
@@ -591,6 +580,10 @@
     }
     .sf-ap-status {
       padding: 0 0.5rem;
+      font-size: 0.9375rem;
+    }
+    .sf-ap-trigger {
+      margin: 0.625rem 0.75rem 0.625rem 0;
     }
     .sf-ap-view {
       height: 34rem;
@@ -605,14 +598,12 @@
     .sf-ap-readout {
       grid-template-columns: 1.25fr 1fr 1.15fr;
     }
-    .sf-ap-readout > div,
-    .sf-ap-readout > div:first-child {
-      grid-column: auto;
-      min-height: 6.25rem;
+    .sf-ap-readout > div {
+      min-height: 5.5rem;
       padding: 0.875rem 1.25rem 1rem;
-      border-bottom: 0;
     }
     .sf-ap-readout > div + div {
+      border-top: 0;
       border-left: 1px solid rgb(255 255 255 / 0.08);
     }
   }

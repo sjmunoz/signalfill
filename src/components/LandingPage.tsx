@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, Copy, Lock, Plus } from 'lucide-react';
 import type { BillingInterval, PlanDefinition, PlanId, UserAccount, WorkspaceState } from '../types';
 import { AgentPipeline3D, PropertyName } from './AgentPipeline3D';
-import { AuthForm, AuthModal, Segmented } from './AuthModal';
+import { AuthModal, Segmented } from './AuthModal';
 import { MascotMark, MascotSquad } from './MascotMark';
 import type { AuthMode } from './AuthModal';
 
@@ -333,22 +333,14 @@ export function LandingPage({
     return () => observer.disconnect();
   }, []);
 
+  const autopilotPlan = plans.find((p) => p.id === 'autopilot') ?? null;
+
   function startSignup(plan?: PlanDefinition) {
     if (user) onOpenDemo();
-    else setAuth({ mode: 'signup', plan, interval });
+    else setAuth({ mode: 'signup', plan: plan ?? autopilotPlan ?? undefined, interval });
   }
 
-  // Under the headline on desktop, next to the signup form on phones, where the
-  // space above the fold belongs to the live example.
-  const freeNote = (
-    <p className="mt-4 text-[15px] leading-relaxed text-slate-600">
-      7-day free trial (starts at $99/mo billed annually, or $149/mo monthly). Or{' '}
-      <button type="button" onClick={onOpenDemo} className="sf-link">
-        explore the sandbox
-      </button>{' '}
-      first.
-    </p>
-  );
+  const authNotice = describeAuthError(authError);
 
   return (
     <div className="min-h-screen bg-ivory text-slate-900">
@@ -424,52 +416,69 @@ export function LandingPage({
 
       <main id="top">
         {/* Hero */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-8 pt-6 pb-16 sm:pt-8 lg:pt-5 lg:pb-20 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_21.5rem] gap-x-12 gap-y-6 lg:gap-y-5 items-start">
-          <div>
-            <h1 className="text-[2.5rem] sm:text-6xl lg:text-[3.25rem] xl:text-[3.875rem] font-semibold tracking-[-0.045em] leading-none text-slate-950">
-              Reps won&rsquo;t update HubSpot.{' '}
-              <span className="block">Their calls will.</span>
-            </h1>
-            <p className="mt-5 max-w-[44rem] text-lg sm:text-xl leading-normal text-slate-700">
-              Every Gong, Fathom, Google Meet or Fireflies call runs your prompts. Each prompt,
-              MEDDPICC or your own, fills two HubSpot properties: the answer, and{' '}
-              <mark className="sf-mark is-drawn whitespace-nowrap">the quote that proves it</mark>.
+        <section className="max-w-7xl mx-auto px-4 sm:px-8 pt-6 pb-16 sm:pt-9 lg:pt-8 lg:pb-20">
+          {authNotice && (
+            <p
+              role="alert"
+              className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800"
+            >
+              {authNotice}
             </p>
-            {!user && <div className="hidden lg:block">{freeNote}</div>}
+          )}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-7 lg:gap-10">
+            <div className="max-w-[44rem]">
+              <h1 className="text-[2.375rem] sm:text-5xl lg:text-[3.5rem] font-semibold tracking-[-0.04em] leading-[1.03] text-slate-950">
+                Reps won&rsquo;t update HubSpot.{' '}
+                <span className="block">Their calls will.</span>
+              </h1>
+              <p className="mt-4 text-base sm:text-xl leading-normal text-slate-700">
+                Every Gong, Fathom, Google Meet or Fireflies call runs your prompts. Each prompt
+                fills two HubSpot properties: the answer, and{' '}
+                <mark className="sf-mark is-drawn whitespace-nowrap">the quote that proves it</mark>.
+              </p>
+            </div>
+
+            <div ref={signupRef} className="shrink-0">
+              {user ? (
+                <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2">
+                  <button
+                    type="button"
+                    onClick={onOpenDemo}
+                    className="sf-btn sf-btn-lg sf-btn-primary px-6"
+                  >
+                    Open your dashboard
+                    <ArrowRight className="w-[18px] h-[18px]" aria-hidden="true" />
+                  </button>
+                  <p className="text-xs text-slate-500">Signed in as {user.email}</p>
+                </div>
+              ) : (
+                <div>
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => startSignup()}
+                      className="sf-btn sf-btn-lg sf-btn-primary px-6"
+                    >
+                      Start 7-day free trial
+                      <ArrowRight className="w-[18px] h-[18px]" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onOpenDemo}
+                      className="sf-btn sf-btn-lg sf-btn-secondary px-5"
+                    >
+                      Explore sandbox
+                    </button>
+                  </div>
+                  <p className="mt-2.5 text-xs text-slate-500">
+                    Starts at $99/mo billed annually · +50% month-to-month
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* On phones the machine comes first; the nav keeps a signup button in view. */}
-          <div ref={signupRef} className="order-last lg:order-none w-full max-w-[25rem] mx-auto">
-            {user ? (
-              <>
-                <button
-                  type="button"
-                  onClick={onOpenDemo}
-                  className="sf-btn sf-btn-lg sf-btn-primary w-full"
-                >
-                  Open your dashboard
-                  <ArrowRight className="w-[18px] h-[18px]" aria-hidden="true" />
-                </button>
-                <p className="mt-3 text-sm text-slate-600 wrap-anywhere">
-                  Signed in as {user.email}
-                </p>
-              </>
-            ) : (
-              <>
-                <AuthForm
-                  mode="signup"
-                  progressive
-                  googleOAuthConfigured={googleOAuthConfigured}
-                  initialError={describeAuthError(authError)}
-                  onAuthenticated={onAuthenticated}
-                  onModeChange={(mode) => setAuth({ mode })}
-                />
-                <div className="lg:hidden">{freeNote}</div>
-              </>
-            )}
-          </div>
-
-          <div className="lg:col-span-2 min-w-0">
+          <div className="mt-7 sm:mt-8 min-w-0">
             <AgentPipeline3D />
           </div>
         </section>
